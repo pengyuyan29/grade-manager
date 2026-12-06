@@ -85,9 +85,8 @@ fun AppUpdateOverlay(
                 indication = null,
                 onClick = { if (!force && !downloading) onDismiss() },
             )
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         val surfaceMod = if (backdrop != null) {
@@ -442,9 +441,8 @@ fun OperationGuideOverlay(
                 indication = null,
                 onClick = {},
             )
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

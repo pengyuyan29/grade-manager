@@ -488,9 +488,7 @@ fun PasswordScreen(model: GradeViewModel, required: Boolean, onClose: () -> Unit
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             contentAlignment = Alignment.Center,

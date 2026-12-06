@@ -89,11 +89,20 @@ $gradleSearchRoots = @(
     (Join-Path $env:USERPROFILE '.gradle/wrapper/dists/gradle-9.1.0-all'),
     $(if ($sharedRoot) { Join-Path $sharedRoot 'shared-backend/.build/gradle-home/wrapper/dists/gradle-9.1.0-all' })
 )
-# 自动探测同父级工作区下已存在的共享 gradle-9.1.0-all（如邻近项目已缓存）
+# 自动探测同父级工作区下已存在的共享 gradle-9.1.0-all 与只读依赖缓存（避免重复联网下载 AGP/Compose/Lint 依赖）
 $parentOfParent = Split-Path -Parent (Split-Path -Parent $gradeRoot)
 if ($parentOfParent -and (Test-Path -LiteralPath $parentOfParent)) {
-    $siblingDist = Join-Path $parentOfParent 'musicplayer/shared-backend/.build/gradle-home/wrapper/dists/gradle-9.1.0-all'
+    $siblingGradleHome = Join-Path $parentOfParent 'musicplayer/shared-backend/.build/gradle-home'
+    $siblingDist = Join-Path $siblingGradleHome 'wrapper/dists/gradle-9.1.0-all'
     if (Test-Path -LiteralPath $siblingDist) { $gradleSearchRoots += $siblingDist }
+    $siblingCache = Join-Path $siblingGradleHome 'caches'
+    if (-not $env:GRADLE_RO_DEP_CACHE -and (Test-Path -LiteralPath $siblingCache)) {
+        $env:GRADLE_RO_DEP_CACHE = $siblingCache
+    }
+}
+if ($sharedRoot -and -not $env:GRADLE_RO_DEP_CACHE) {
+    $sharedCache = Join-Path $sharedRoot 'shared-backend/.build/gradle-home/caches'
+    if (Test-Path -LiteralPath $sharedCache) { $env:GRADLE_RO_DEP_CACHE = $sharedCache }
 }
 
 $gradeGradle = $null

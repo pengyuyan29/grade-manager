@@ -56,9 +56,8 @@ fun ThemeSettingsOverlay(model: GradeViewModel, backdrop: Backdrop, onDismiss: (
                 indication = null,
                 onClick = onDismiss,
             )
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(20.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

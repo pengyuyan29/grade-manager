@@ -77,10 +77,10 @@ function getLatestRelease() {
   const fromPublic = readJsonIfExists(path.join(PUBLIC_DOWNLOADS_DIR, 'android-latest.json'));
   const raw = fromData || fromPublic || {};
 
-  const versionName = String(raw.versionName || '1.2.0').trim();
+  const versionName = String(raw.versionName || '1.2.1').trim();
   const versionCode = Number.isInteger(Number(raw.versionCode)) && Number(raw.versionCode) > 0
     ? Number(raw.versionCode)
-    : 120;
+    : 121;
   const minSupportedCode = Number.isInteger(Number(raw.minSupportedCode)) && Number(raw.minSupportedCode) > 0
     ? Number(raw.minSupportedCode)
     : 1;

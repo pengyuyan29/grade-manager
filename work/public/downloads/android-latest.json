@@ -1,29 +1,29 @@
 {
     "platform":  "android",
     "appName":  "成绩册",
-    "versionName":  "1.2.0",
-    "versionCode":  120,
+    "versionName":  "1.2.1",
+    "versionCode":  121,
     "minSupportedCode":  1,
     "forceUpdate":  false,
     "releasedAt":  "2026-12-06",
-    "fileName":  "gradebook-1.2.0.apk",
-    "downloadUrl":  "/downloads/gradebook-1.2.0.apk",
-    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.2.0/gradebook-1.2.0.apk",
+    "fileName":  "gradebook-1.2.1.apk",
+    "downloadUrl":  "/downloads/gradebook-1.2.1.apk",
+    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.2.1/gradebook-1.2.1.apk",
     "githubReleaseUrl":  "https://github.com/pengyuyan29/grade-manager/releases/latest",
     "pageUrl":  "/app.html",
-    "sha256":  "7D68A303537F10E1C5F20717DFB8DBF51EA7EF949436191CF4657D9E621387F8",
-    "sizeBytes":  1578775,
+    "sha256":  "1F8414C32B99F0F0C03845D7768355A6B242B02C6E2AC8FFD3E8F9022E2248B4",
+    "sizeBytes":  1578780,
     "minAndroid":  "Android 8.0+",
     "highlights":  [
-                       "全新「星辉纹章」76 枚成就定制矢量图标与分级炫彩全息流光特效（双端同步升级）",
-                       "切回前台自动静默同步最新考试成绩与新解锁成就，无需手动刷新或重装客户端",
-                       "启用永久固定 Release 正式签名与 R8 体积优化，后续迭代均支持无缝同签名覆盖升级",
+                       "全新「素光微雕」极简金属/陶瓷质感 76 枚成就徽章与柔和丝光特效，视觉更克制耐看",
+                       "全面修复手机端弹窗与底部抽屉的状态栏/挖孔屏避让，不再顶到屏幕最上方",
+                       "切回前台自动静默同步最新考试成绩与成就，并沿用永久固定正式签名支持无缝覆盖升级",
                        "双源自动检测与更新：优先从当前服务器下载安装包，失败自动切换 GitHub Release 源"
                    ],
     "changelog":  [
-                      "升级至 v1.2.0：重制全部 76 枚成就图标为「星辉纹章」定制矢量图腾（九科专属图腾 + 全维度一成就一意象）",
-                      "升级五档稀有度徽章与佩戴胶囊特效：神话月桂星冠、传说燕尾飘带与旋转光芒、全稀有度动态斜向扫光",
-                      "新增切回前台自动静默刷新：服务端发布新考试后，切回 App 自动同步最新成绩与成就并给出轻提示",
-                      "规范版本迭代与永久固定 Release 正式签名（启用 R8 瘦身），彻底杜绝后续更新签名变更问题"
+                      "升级至 v1.2.1：全面精简重设计 76 枚成就徽章为「素光微雕」极简风格（圆章 / Squircle / 柔角六边 + 单线图腾 + 柔和丝光扫过），告别繁杂花哨",
+                      "修复所有 App 内弹窗（学生详情与成绩编辑抽屉、成就殿堂、外观设置、更新提示与引导页）对手机状态栏与挖孔屏的安全区避让",
+                      "网页端同步升级极简成就徽章与微光胶囊视觉，双端设计语言高度一致",
+                      "沿用同一永久固定 Release 签名，v1.2.0 用户可直接应用内一键覆盖升级"
                   ]
 }

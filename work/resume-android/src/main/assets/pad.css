@@ -1,0 +1,106 @@
+@media screen {
+  :root {
+    --ui-bg: #f5f5f7;
+    --ui-panel: #f8f8fa;
+    --ui-line: #dedfe5;
+    --ui-text: #1c1c1e;
+    --ui-muted: #65666e;
+    --ui-blue: #2d5b94;
+    --ui-tint: #eaf0f7;
+    --ui-radius: 14px;
+    --ui-paper-shadow: 0 2px 3px #232b3b0a, 0 8px 28px #232b3b13;
+  }
+  body:has(#unlock) {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+    background: radial-gradient(ellipse at 25% 32%, #e0e7ef, transparent 52%), #f5f5f7;
+    color: #1c1c1e;
+  }
+  body:has(#unlock) > main {
+    position: relative;
+    width: min(100%, 420px);
+    max-width: none;
+    padding: clamp(24px, 4vw, 44px);
+    background: #ffffffef;
+    border: 1px solid #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 18px 76px #202a3c14, 0 2px 6px #202a3c09;
+  }
+  body:has(#unlock) .icon, body .identity .mark {
+    background: #25272d;
+    color: white;
+    border-radius: 13px;
+  }
+  body:has(#unlock) h1 { font-size: 30px; letter-spacing: -.04em; }
+  #unlock input { min-height: 48px; background: #f7f7f9; border-color: #dedfe5; }
+  #unlock input, #unlock #submit { border-radius: 14px; }
+  #unlock #submit, .topbar #printBtn { background: #24262b; color: white; border-color: #24262b; }
+  #unlock #submit { min-height: 48px; font-weight: 650; }
+  body:has(#unlock) .note { color: #6e6e73; }
+  body .topbar { background: #fdfdfefa; border-bottom-color: var(--ui-line); }
+  body .control-group, body .format-toolbar .format-row, body dialog {
+    border-radius: 16px;
+  }
+  body .stage { background: #eeeff2; }
+  body .canvas-status .canvas-pill {
+    border-color: #dddfe5;
+    box-shadow: 0 2px 9px #20232a13;
+  }
+  body dialog { max-height: 86dvh; overflow: auto; }
+  body :is(.top-actions, .dialog-head, .panel-footer) button { min-height: 40px; }
+}
+@media screen and (min-width: 760px) and (min-height: 500px) {
+  body:has(#unlock) > main {
+    width: min(88vw, 810px);
+    padding: 50px 42px 42px min(40vw, 406px);
+    overflow: hidden;
+  }
+  /* A paper study echoes the A4 canvas on the other side of the lock screen. */
+  body:has(#unlock) > main::before {
+    content: "";
+    position: absolute;
+    inset: 0 54% 0 0;
+    background: radial-gradient(ellipse at 20% 20%, #f1f4f8, transparent 65%), linear-gradient(145deg,#dce4ec,#ced7e2);
+  }
+  body:has(#unlock) > main::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 22%;
+    width: clamp(148px,19vw,200px);
+    aspect-ratio: 210/297;
+    transform: translate(-50%, -50%) rotate(-7deg);
+    border-radius: 3px;
+    background:
+      linear-gradient(#536779 0 0) 15% 13% / 38% 4%,
+      linear-gradient(#bdc8d3 0 0) 14% 21% / 54% 1.5%,
+      linear-gradient(#e4e9ee 0 0) 87% 12% / 17% 16%,
+      linear-gradient(#566b81 0 0) 16% 36% / 24% 2%,
+      repeating-linear-gradient(#cbd2da 0 2px, transparent 2px 9px) 50% 48% / 73% 17%,
+      linear-gradient(#566b81 0 0) 16% 68% / 24% 2%,
+      repeating-linear-gradient(#cbd2da 0 2px, transparent 2px 9px) 50% 81% / 73% 17%, white;
+    background-repeat: no-repeat;
+    box-shadow: 9px 10px 0 -2px #f8f9fb, 16px 24px 30px #34445e32;
+    pointer-events: none;
+  }
+}
+@media screen and (min-width: 921px) {
+  body:not(.preview-mode):has(.topbar) {
+    grid-template-columns: clamp(186px,18vw,248px) minmax(0,1fr);
+  }
+  body:not(.preview-mode) .workspace {
+    grid-template-columns: minmax(0,1fr) clamp(176px,17vw,232px);
+  }
+  body .panel, body .format-toolbar { padding-inline: 12px; }
+  body .stage { padding-inline: clamp(12px,2vw,32px); }
+  body .topbar :is(button, select), body .panel-tabs button { min-height: 40px; }
+  body .topbar { padding-inline: clamp(12px,2vw,28px); }
+}
+@media screen and (min-width: 600px) and (max-width: 920px) {
+  body .mobile-view-tabs { justify-content: center; }
+  body.mobile-content-mode .stage { padding-inline: max(20px, calc((100vw - 720px) / 2)); }
+  body .top-actions button, body .mobile-view-tabs button { min-height: 42px; }
+}
+

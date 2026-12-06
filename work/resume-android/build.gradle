@@ -1,0 +1,50 @@
+buildscript {
+    // Match the Kotlin runtime bundled with the existing Gradle 9.1 toolchain.
+    configurations.classpath { resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-reflect:2.2.0' }
+}
+plugins { id 'com.android.application' version '9.0.1' }
+
+def gate = layout.projectDirectory.file('snapshot/index.html')
+def webDir = layout.buildDirectory.dir('generated/gate')
+def prepareGate = tasks.register('prepareGate') {
+    inputs.file(gate)
+    outputs.dir(webDir)
+    doLast {
+        def html = gate.asFile.getText('UTF-8')
+        def unlock = 'document.write(html);'
+        if (html.count(unlock) != 1 || !html.contains('id="encrypted-payload"')) {
+            throw new GradleException('加密入口已变化，请核对解锁后的页面加载逻辑。')
+        }
+        def adapted = html.replace('</head>', '<link rel="stylesheet" href="/pad.css"><script src="/gate.js"></script></head>')
+                          .replace(unlock, 'document.write(padEditorDocument(html));')
+        new File(webDir.get().asFile, 'index.html').setText(adapted, 'UTF-8')
+    }
+}
+
+android {
+    namespace 'cn.resumestudio.pad'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'cn.resumestudio.pad'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets.main.assets.srcDir(webDir.get().asFile)
+    signingConfigs {
+        if (System.getenv('RESUME_STORE_PATH')) {
+            release {
+                storeFile file(System.getenv('RESUME_STORE_PATH'))
+                storePassword System.getenv('RESUME_STORE_PASSWORD')
+                keyAlias 'resumestudio'
+                keyPassword System.getenv('RESUME_STORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes.release {
+        if (signingConfigs.findByName('release')) signingConfig signingConfigs.release
+    }
+}
+tasks.named('preBuild') { dependsOn prepareGate }
+

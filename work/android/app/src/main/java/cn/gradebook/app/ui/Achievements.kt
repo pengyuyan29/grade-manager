@@ -51,95 +51,101 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** 五大稀有度专属炫彩光效配置：神话流焰虹金 / 传说璀璨流金 / 史诗幻彩紫晶 / 稀有星海冰蓝 / 普通钛银光泽。 */
+/** 五大稀有度极简材质配色（素光微雕体系：黑曜流金 / 香槟流金 / 暮光靛紫 / 冰川青蓝 / 微雾钛银）。 */
 data class RarityFx(
     val primary: Color,
     val secondary: Color,
     val highlight: Color,
     val glow: Color,
-    val textOnBadge: Color,
+    val textOnBadgeLight: Color,
+    val textOnBadgeDark: Color,
     val surfaceLight: List<Color>,
     val surfaceDark: List<Color>,
+    val borderLight: Color,
+    val borderDark: Color,
     val borderSweep: List<Color>,
-    val sparkleCount: Int,
-    val hasRays: Boolean,
 )
 
 fun rarityFxOf(rarity: String): RarityFx = when (rarity) {
     "mythic" -> RarityFx(
-        primary = Color(0xFFFF2E5B),
-        secondary = Color(0xFFFFA600),
-        highlight = Color(0xFFFFF0A8),
-        glow = Color(0xFFFF3D6E),
-        textOnBadge = Color.White,
-        surfaceLight = listOf(Color(0xFFFF3366), Color(0xFFFF6B2B), Color(0xFFFFB700)),
-        surfaceDark = listOf(Color(0xFFFF2858), Color(0xFFFF5E24), Color(0xFFE69D00)),
-        borderSweep = listOf(Color(0xFFFFF5B8), Color(0xFFFF2E63), Color(0xFFFFB700), Color(0xFFFF47C2), Color(0xFFFFF5B8)),
-        sparkleCount = 12,
-        hasRays = true,
+        primary = Color(0xFFB58224),
+        secondary = Color(0xFFE5BF6E),
+        highlight = Color(0xFFF9E5AE),
+        glow = Color(0xFFD9AE58),
+        textOnBadgeLight = Color(0xFFF6D98E),
+        textOnBadgeDark = Color(0xFFF8DF9C),
+        surfaceLight = listOf(Color(0xFF282530), Color(0xFF191720)),
+        surfaceDark = listOf(Color(0xFF312C3C), Color(0xFF1B1824)),
+        borderLight = Color(0xFFE2BC6B),
+        borderDark = Color(0xFFE8C678),
+        borderSweep = listOf(Color(0xFF8C6B29), Color(0xFFF8E5AF), Color(0xFFD5A84C), Color(0xFF8C6B29)),
     )
     "legend" -> RarityFx(
-        primary = Color(0xFFF59E0B),
-        secondary = Color(0xFFFFD84D),
-        highlight = Color(0xFFFFFBE0),
-        glow = Color(0xFFFFB300),
-        textOnBadge = Color(0xFF3E2200),
-        surfaceLight = listOf(Color(0xFFFFCF33), Color(0xFFFF9F1A), Color(0xFFE67700)),
-        surfaceDark = listOf(Color(0xFFFFCA28), Color(0xFFF59200), Color(0xFFC96400)),
-        borderSweep = listOf(Color(0xFFFFF9D2), Color(0xFFFFA000), Color(0xFFFFE57F), Color(0xFFFF7A00), Color(0xFFFFF9D2)),
-        sparkleCount = 9,
-        hasRays = true,
+        primary = Color(0xFF9C6912),
+        secondary = Color(0xFFDDB358),
+        highlight = Color(0xFFFFFBF0),
+        glow = Color(0xFFD9A641),
+        textOnBadgeLight = Color(0xFF825409),
+        textOnBadgeDark = Color(0xFFF4CE74),
+        surfaceLight = listOf(Color(0xFFFFF9EA), Color(0xFFF6E3B4)),
+        surfaceDark = listOf(Color(0xFF362C1A), Color(0xFF282012)),
+        borderLight = Color(0xFFDBB259),
+        borderDark = Color(0xFFA87E2E),
+        borderSweep = listOf(Color(0xFFC99B3B), Color(0xFFFFF6D6), Color(0xFFE5BD64), Color(0xFFC99B3B)),
     )
     "epic" -> RarityFx(
-        primary = Color(0xFF8B5CF6),
-        secondary = Color(0xFFC084FC),
-        highlight = Color(0xFFF3E8FF),
-        glow = Color(0xFF9333EA),
-        textOnBadge = Color.White,
-        surfaceLight = listOf(Color(0xFF7C3AED), Color(0xFFA855F7), Color(0xFF6366F1)),
-        surfaceDark = listOf(Color(0xFF6D28D9), Color(0xFF9333EA), Color(0xFF4F46E5)),
-        borderSweep = listOf(Color(0xFFF3E8FF), Color(0xFFA855F7), Color(0xFF38BDF8), Color(0xFF8B5CF6), Color(0xFFF3E8FF)),
-        sparkleCount = 6,
-        hasRays = false,
+        primary = Color(0xFF5D4BB8),
+        secondary = Color(0xFF9B8CE0),
+        highlight = Color(0xFFFFFFFF),
+        glow = Color(0xFF7B6AD1),
+        textOnBadgeLight = Color(0xFF5442AE),
+        textOnBadgeDark = Color(0xFFC6BCFA),
+        surfaceLight = listOf(Color(0xFFF5F2FF), Color(0xFFE4DDFD)),
+        surfaceDark = listOf(Color(0xFF28233E), Color(0xFF1F1B32)),
+        borderLight = Color(0xFFB5A7EE),
+        borderDark = Color(0xFF6B5CB5),
+        borderSweep = listOf(Color(0xFFB5A7EE), Color(0xFFFFFFFF), Color(0xFF9E8EE5), Color(0xFFB5A7EE)),
     )
     "rare" -> RarityFx(
-        primary = Color(0xFF0EA5E9),
-        secondary = Color(0xFF38BDF8),
-        highlight = Color(0xFFE0F7FF),
-        glow = Color(0xFF0284C7),
-        textOnBadge = Color.White,
-        surfaceLight = listOf(Color(0xFF0EA5E9), Color(0xFF38BDF8), Color(0xFF2563EB)),
-        surfaceDark = listOf(Color(0xFF0284C7), Color(0xFF0EA5E9), Color(0xFF1D4ED8)),
-        borderSweep = listOf(Color(0xFFE0F7FF), Color(0xFF38BDF8), Color(0xFF60A5FA), Color(0xFFE0F7FF)),
-        sparkleCount = 4,
-        hasRays = false,
+        primary = Color(0xFF2D5B94),
+        secondary = Color(0xFF6FA3DB),
+        highlight = Color(0xFFFFFFFF),
+        glow = Color(0xFF3E76B8),
+        textOnBadgeLight = Color(0xFF26538A),
+        textOnBadgeDark = Color(0xFF95C5FA),
+        surfaceLight = listOf(Color(0xFFF0F6FE), Color(0xFFDAEAFB)),
+        surfaceDark = listOf(Color(0xFF1B2A3D), Color(0xFF152232)),
+        borderLight = Color(0xFF9EC2EA),
+        borderDark = Color(0xFF3E6CA0),
+        borderSweep = listOf(Color(0xFF9EC2EA), Color(0xFFFFFFFF), Color(0xFF7AAAE0), Color(0xFF9EC2EA)),
     )
     else -> RarityFx(
-        primary = Color(0xFF64748B),
+        primary = Color(0xFF5A6577),
         secondary = Color(0xFF94A3B8),
-        highlight = Color(0xFFF1F5F9),
+        highlight = Color(0xFFFFFFFF),
         glow = Color(0xFF64748B),
-        textOnBadge = Color.White,
-        surfaceLight = listOf(Color(0xFF7C8B9E), Color(0xFF94A3B8), Color(0xFF64748B)),
-        surfaceDark = listOf(Color(0xFF525E70), Color(0xFF718096), Color(0xFF475569)),
-        borderSweep = listOf(Color(0xFFF8FAFC), Color(0xFF94A3B8), Color(0xFFE2E8F0), Color(0xFFF8FAFC)),
-        sparkleCount = 0,
-        hasRays = false,
+        textOnBadgeLight = Color(0xFF475569),
+        textOnBadgeDark = Color(0xFFCBD5E1),
+        surfaceLight = listOf(Color(0xFFF6F7F9), Color(0xFFE7EBF0)),
+        surfaceDark = listOf(Color(0xFF282C34), Color(0xFF20232B)),
+        borderLight = Color(0xFFCFD6E0),
+        borderDark = Color(0xFF475060),
+        borderSweep = listOf(Color(0xFFCFD6E0), Color(0xFFFFFFFF), Color(0xFFB8C2D0), Color(0xFFCFD6E0)),
     )
 }
 
 fun levelColorsOf(key: String): Pair<Color, Color> = when (key) {
-    "king" -> Color(0xFFFF2E5B) to Color(0xFFFFB700)
-    "diamond" -> Color(0xFF38BDF8) to Color(0xFF8B5CF6)
-    "platinum" -> Color(0xFF2DD4BF) to Color(0xFF38BDF8)
-    "gold" -> Color(0xFFFFB300) to Color(0xFFFFE066)
-    "silver" -> Color(0xFF94A3B8) to Color(0xFFE2E8F0)
-    else -> Color(0xFFB4784B) to Color(0xFFE2AE7E)
+    "king" -> Color(0xFF26232F) to Color(0xFFB58224)
+    "diamond" -> Color(0xFF2D5B94) to Color(0xFF5D4BB8)
+    "platinum" -> Color(0xFF2D7A84) to Color(0xFF2D5B94)
+    "gold" -> Color(0xFFB58224) to Color(0xFFD9AE58)
+    "silver" -> Color(0xFF64748B) to Color(0xFF94A3B8)
+    else -> Color(0xFF946444) to Color(0xFFB88864)
 }
 
 /**
- * 佩戴在名字后边的炫光动态成就徽章：
- * - 实时流光扫光 + 炫彩旋转流光边框 + 呼吸光晕 + 稀有度微星芒粒子
+ * 佩戴在名字后方的极简微光成就胶囊（与高透液态玻璃视觉统一）：
+ * - 柔和金属/陶瓷微质感底色 + 精工细边 + 柔和斜向丝光扫过 + 专属 24×24 单线图腾
  */
 @Composable
 fun EquippedAchievementBadge(
@@ -152,81 +158,75 @@ fun EquippedAchievementBadge(
     val dark = LocalAppearance.current.dark
     val reducedMotion = LocalAppearance.current.reduceMotion
 
-    val infinite = rememberInfiniteTransition(label = "佩戴徽章流光")
+    val infinite = rememberInfiniteTransition(label = "佩戴徽章丝光")
     val shimmer by infinite.animateFloat(
-        initialValue = -0.6f,
-        targetValue = 1.6f,
+        initialValue = -0.8f,
+        targetValue = 2.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (item.rarityOrder >= 3) 2100 else 3000, easing = LinearEasing),
+            animation = tween(durationMillis = if (item.rarityOrder >= 3) 3400 else 4400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "斜向扫光",
+        label = "斜向丝光",
     )
-    val pulse by infinite.animateFloat(
-        initialValue = 0.72f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "星芒呼吸",
-    )
-    val phase = if (reducedMotion) 0.4f else shimmer
-    val glowAlpha = if (reducedMotion) 0.85f else pulse
-
+    val phase = if (reducedMotion) -9f else shimmer
+    val ink = if (dark) fx.textOnBadgeDark else fx.textOnBadgeLight
     val bgBrush = Brush.linearGradient(if (dark) fx.surfaceDark else fx.surfaceLight)
-    val borderBrush = Brush.linearGradient(
-        colors = fx.borderSweep,
-        start = Offset(phase * 180f, 0f),
-        end = Offset(phase * 180f + 160f, 80f),
-    )
+    val borderBrush = if (item.rarityOrder >= 3 && !reducedMotion) {
+        Brush.linearGradient(
+            colors = fx.borderSweep,
+            start = Offset(phase * 140f, 0f),
+            end = Offset(phase * 140f + 130f, 50f),
+        )
+    } else {
+        val c = if (dark) fx.borderDark else fx.borderLight
+        Brush.linearGradient(listOf(c, c))
+    }
 
     Row(
         modifier = modifier
             .shadow(
-                elevation = if (item.rarityOrder >= 3) 10.dp else 6.dp,
+                elevation = if (item.rarityOrder >= 3) 4.dp else 2.dp,
                 shape = DesignShape.Pill,
-                ambientColor = fx.glow.copy(alpha = 0.62f * glowAlpha),
-                spotColor = fx.glow.copy(alpha = 0.75f * glowAlpha),
+                ambientColor = fx.glow.copy(alpha = if (dark) 0.22f else 0.14f),
+                spotColor = fx.glow.copy(alpha = if (dark) 0.26f else 0.16f),
             )
             .clip(DesignShape.Pill)
             .background(bgBrush, DesignShape.Pill)
             .drawWithContent {
                 drawContent()
-                // 高速斜向全息扫光带
-                val w = size.width
-                val h = size.height
-                val bandX = phase * w
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color.Transparent, fx.highlight.copy(alpha = if (item.rarityOrder >= 3) 0.62f else 0.38f), Color.Transparent),
-                        start = Offset(bandX - h * 0.9f, 0f),
-                        end = Offset(bandX + h * 0.9f, h),
-                    ),
-                )
-                // 神话 / 传说微星芒闪烁点
-                if (item.rarityOrder >= 3) {
-                    val starAlpha = (0.45f + 0.55f * glowAlpha).coerceIn(0f, 1f)
-                    drawSparkleStar(Offset(w * 0.14f, h * 0.24f), 3.2.dp.toPx(), fx.highlight.copy(alpha = starAlpha))
-                    drawSparkleStar(Offset(w * 0.90f, h * 0.74f), 2.8.dp.toPx(), fx.highlight.copy(alpha = 1.2f - starAlpha * 0.6f))
+                if (phase > -5f) {
+                    val w = size.width
+                    val h = size.height
+                    val bandX = phase * w
+                    drawRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                fx.highlight.copy(alpha = if (item.rarityOrder >= 3) 0.34f else 0.22f),
+                                Color.Transparent,
+                            ),
+                            start = Offset(bandX - h * 0.85f, 0f),
+                            end = Offset(bandX + h * 0.85f, h),
+                        ),
+                    )
                 }
             }
-            .border(if (item.rarityOrder >= 3) 1.35.dp else 1.dp, borderBrush, DesignShape.Pill)
+            .border(if (item.rarityOrder >= 3) 1.dp else 0.85.dp, borderBrush, DesignShape.Pill)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(
                 horizontal = if (compact) 8.dp else 10.dp,
                 vertical = if (compact) 3.dp else 4.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.5.dp),
     ) {
-        AchievementGlyphIcon(item.id, fx.textOnBadge, if (compact) 13.dp else 15.dp)
+        AchievementGlyphIcon(item.id, ink, if (compact) 12.dp else 14.dp)
         Text(
             text = item.name,
-            color = fx.textOnBadge,
+            color = ink,
             fontSize = if (compact) 10.sp else 11.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.2.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.15.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -234,12 +234,9 @@ fun EquippedAchievementBadge(
 }
 
 /**
- * 炫彩大型成就徽章图腾（「星辉纹章」双端统一矢量体系 + 分级全息流光特效）：
- * - 神话：双侧金色月桂枝与星珠 + 顶冠星芒 + 十芒内星轮 + 12道旋转光芒 + 12颗轨道星屑 + 实时全息扫光
- * - 传说：底部燕尾荣誉飘带 + 八芒星耀勋章 + 8道旋转光芒 + 9颗闪烁星芒 + 璀璨斜向扫光
- * - 史诗：双层紫晶骑士盾 + 6颗紫晶星屑 + 幻彩斜向全息扫光
- * - 稀有：双层切面星海六角晶钻 + 4颗微星芒 + 冰晶折射扫光
- * - 普通：双环拉丝钛银圆章 + 柔和金属斜向反光
+ * 极简「素光微雕」成就徽章（Apple Watch 奖章 / 液态玻璃质感）：
+ * - 去掉所有花哨射线、漂浮粒子、锯齿星与飘带，回归克制精工的金属/陶瓷圆章与 Squircle；
+ * - 保留高级丝滑的斜向镜面扫光与传说/神话流动细边。
  */
 @Composable
 fun AchievementShowcaseCrest(
@@ -254,39 +251,24 @@ fun AchievementShowcaseCrest(
     val dark = LocalAppearance.current.dark
     val reducedMotion = LocalAppearance.current.reduceMotion
     val activeFx = unlocked && !expired
-    val cornerTag = remember(achievementId) { if (achievementId.isNotBlank()) achievementCornerTag(achievementId) else null }
+    val subMark = remember(achievementId) { if (achievementId.isNotBlank()) achievementSubMark(achievementId) else null }
 
-    val infinite = rememberInfiniteTransition(label = "徽章大舞台动效")
-    val angle by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Restart),
-        label = "光芒旋转",
-    )
-    val pulse by infinite.animateFloat(
-        initialValue = 0.86f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "光晕呼吸",
-    )
+    val infinite = rememberInfiniteTransition(label = "徽章丝光")
     val shimmer by infinite.animateFloat(
-        initialValue = -1.2f,
-        targetValue = 2.2f,
+        initialValue = -1.4f,
+        targetValue = 2.6f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (rarity == "mythic" || rarity == "legend") 2400 else 3400, easing = LinearEasing),
+            animation = tween(durationMillis = if (rarity == "mythic" || rarity == "legend") 3600 else 4600, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "纹章全息扫光",
+        label = "金属斜向扫光",
     )
-    val rot = if (reducedMotion || !activeFx) 0f else angle
-    val breath = if (reducedMotion || !activeFx) 1f else pulse
-    val sheenPhase = if (reducedMotion || !activeFx) 0.35f else shimmer
-
-    val crestAlpha = if (expired && unlocked) 0.62f else 1f
+    val sheenPhase = if (reducedMotion || !activeFx) -99f else shimmer
+    val crestAlpha = if (expired && unlocked) 0.56f else 1f
     val glyphTint = when {
-        !unlocked -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.48f)
-        rarity == "legend" -> Color(0xFFFFFBEB)
-        else -> fx.textOnBadge
+        !unlocked -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.42f)
+        dark -> fx.textOnBadgeDark
+        else -> fx.textOnBadgeLight
     }
 
     Box(
@@ -297,220 +279,132 @@ fun AchievementShowcaseCrest(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(this.size.width / 2f, this.size.height / 2f)
-            val r = minOf(this.size.width, this.size.height) * 0.45f
+            val r = minOf(this.size.width, this.size.height) * 0.43f
 
             if (!unlocked) {
-                val lockedBg = if (dark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.05f)
-                val lockedStroke = if (dark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.13f)
-                drawCrestDecorations(rarity, c, r, lockedStroke, lockedStroke, 1f, unlocked = false)
-                drawCrestShape(rarity, c, r * 0.78f, Brush.verticalGradient(listOf(lockedBg, lockedBg)), lockedStroke, 1.2.dp.toPx(), sheenPhase = -99f, sheenColor = Color.Transparent)
+                val lockedBg = if (dark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.035f)
+                val lockedStroke = if (dark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.10f)
+                drawMinimalCrestShape(
+                    rarity = rarity,
+                    center = c,
+                    radius = r,
+                    fill = Brush.verticalGradient(listOf(lockedBg, lockedBg)),
+                    borderBrush = Brush.linearGradient(listOf(lockedStroke, lockedStroke)),
+                    innerStroke = Color.Transparent,
+                    strokeWidth = 1.dp.toPx(),
+                    sheenPhase = -99f,
+                    sheenColor = Color.Transparent,
+                )
                 return@Canvas
             }
 
-            // 1. 外圈呼吸能量光晕
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(fx.glow.copy(alpha = if (activeFx) 0.50f else 0.20f), fx.primary.copy(alpha = if (activeFx) 0.20f else 0.06f), Color.Transparent),
+            // 极克制柔和环境微晕（仅传说/神话/史诗轻度托起）
+            if (activeFx && rarity != "common") {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(fx.glow.copy(alpha = if (rarity == "mythic" || rarity == "legend") 0.22f else 0.12f), Color.Transparent),
+                        center = c,
+                        radius = r * 1.24f,
+                    ),
+                    radius = r * 1.24f,
                     center = c,
-                    radius = r * 1.18f * breath,
-                ),
-                radius = r * 1.18f * breath,
-                center = c,
-            )
-
-            // 2. 神话 / 传说 旋转光芒射线
-            if (fx.hasRays && activeFx) {
-                rotate(rot, pivot = c) {
-                    val rayCount = if (rarity == "mythic") 12 else 8
-                    for (i in 0 until rayCount) {
-                        val a = (2.0 * PI * i / rayCount)
-                        val start = Offset(c.x + (r * 0.46f * cos(a)).toFloat(), c.y + (r * 0.46f * sin(a)).toFloat())
-                        val end = Offset(c.x + (r * 1.08f * cos(a)).toFloat(), c.y + (r * 1.08f * sin(a)).toFloat())
-                        drawLine(
-                            brush = Brush.linearGradient(listOf(fx.highlight.copy(alpha = 0.78f), Color.Transparent), start, end),
-                            start = start,
-                            end = end,
-                            strokeWidth = if (i % 2 == 0) 2.2.dp.toPx() else 1.2.dp.toPx(),
-                            cap = StrokeCap.Round,
-                        )
-                    }
-                }
+                )
             }
 
-            // 3. 环绕闪烁粒子星屑
-            if (fx.sparkleCount > 0 && activeFx) {
-                val radPhase = (rot * PI / 180.0)
-                for (i in 0 until fx.sparkleCount) {
-                    val orbitA = radPhase * (if (i % 2 == 0) 1.0 else -0.65) + 2.0 * PI * i / fx.sparkleCount
-                    val orbitR = r * (0.88f + 0.14f * sin(radPhase * 2.0 + i).toFloat())
-                    val pt = Offset(c.x + (orbitR * cos(orbitA)).toFloat(), c.y + (orbitR * sin(orbitA)).toFloat())
-                    val twinkle = (0.42f + 0.58f * ((sin(radPhase * 3.0 + i * 1.7) + 1.0) * 0.5).toFloat())
-                    drawSparkleStar(pt, (if (i % 3 == 0) 3.4f else 2.1f).dp.toPx(), fx.highlight.copy(alpha = twinkle))
-                }
-            }
-
-            // 4. 稀有度专属外饰（神话月桂枝 + 传说底部飘带）
-            drawCrestDecorations(rarity, c, r, fx.highlight, fx.secondary, breath, unlocked = true)
-
-            // 5. 稀有度专属双层几何徽章本体 + 动态全息斜向扫光
             val fillBrush = Brush.linearGradient(
                 colors = if (dark) fx.surfaceDark else fx.surfaceLight,
                 start = Offset(c.x - r, c.y - r),
                 end = Offset(c.x + r, c.y + r),
             )
-            drawCrestShape(
+            val borderBrush = if ((rarity == "mythic" || rarity == "legend") && activeFx && !reducedMotion) {
+                Brush.linearGradient(
+                    colors = fx.borderSweep,
+                    start = Offset(c.x - r + sheenPhase * r, c.y - r),
+                    end = Offset(c.x + r + sheenPhase * r, c.y + r),
+                )
+            } else {
+                val b = if (dark) fx.borderDark else fx.borderLight
+                Brush.linearGradient(listOf(b, b.copy(alpha = 0.72f)))
+            }
+            val innerStroke = if (rarity == "mythic") {
+                fx.secondary.copy(alpha = 0.34f)
+            } else if (dark) {
+                Color.White.copy(alpha = 0.12f)
+            } else {
+                Color.White.copy(alpha = 0.72f)
+            }
+
+            drawMinimalCrestShape(
                 rarity = rarity,
                 center = c,
-                radius = r * 0.76f,
+                radius = r,
                 fill = fillBrush,
-                stroke = fx.highlight.copy(alpha = 0.90f),
-                strokeWidth = 1.75.dp.toPx(),
-                sheenPhase = if (activeFx) sheenPhase else -99f,
-                sheenColor = fx.highlight.copy(alpha = if (rarity == "mythic" || rarity == "legend") 0.56f else 0.36f),
-            )
-
-            // 6. 徽章顶部柔和镜面弧光
-            drawCircle(
-                brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.Transparent)),
-                radius = r * 0.46f,
-                center = Offset(c.x, c.y - r * 0.16f),
+                borderBrush = borderBrush,
+                innerStroke = innerStroke,
+                strokeWidth = if (rarity == "mythic" || rarity == "legend") 1.35.dp.toPx() else 1.1.dp.toPx(),
+                sheenPhase = sheenPhase,
+                sheenColor = fx.highlight.copy(alpha = if (rarity == "mythic") 0.24f else if (rarity == "legend") 0.42f else 0.32f),
             )
         }
 
-        // 中央定制矢量图腾（微偏移匹配传说/史诗视觉重心）
-        val glyphSize = size * 0.36f
-        val yOffset = if (rarity == "legend") (-size * 0.02f) else 0.dp
-        if (achievementId.isNotBlank()) {
-            AchievementGlyphIcon(
-                achievementId = achievementId,
-                tint = glyphTint,
-                size = glyphSize,
-                modifier = Modifier.offset(y = yOffset),
-            )
-        } else {
-            AchievementGlyphIcon(
-                achievementId = when (rarity) {
-                    "mythic" -> "g1"
-                    "legend" -> "rank1"
-                    "epic" -> "iron"
-                    "rare" -> "all80"
-                    else -> "first_exam"
-                },
-                tint = glyphTint,
-                size = glyphSize,
-                modifier = Modifier.offset(y = yOffset),
-            )
+        // 中央纯净极简单线图腾
+        val glyphSize = size * 0.42f
+        val resolvedId = achievementId.ifBlank {
+            when (rarity) {
+                "mythic" -> "g1"
+                "legend" -> "rank1"
+                "epic" -> "iron"
+                "rare" -> "all80"
+                else -> "first_exam"
+            }
         }
+        AchievementGlyphIcon(
+            achievementId = resolvedId,
+            tint = glyphTint,
+            size = glyphSize,
+        )
 
-        // 右下角阶位/学科/次数微标（仅大中型徽章展示，保证小尺寸不拥挤）
-        if (cornerTag != null && size >= 50.dp) {
-            val tagBg = when {
-                !unlocked -> if (dark) Color(0xFF2D313B) else Color(0xFFE2E8F0)
-                rarity == "mythic" -> Color(0xFF881337)
-                rarity == "legend" -> Color(0xFF78350F)
-                rarity == "epic" -> Color(0xFF3B0764)
-                rarity == "rare" -> Color(0xFF0C4A6E)
-                else -> Color(0xFF334155)
+        // 仅学科名次/达人保留极简素雅小角标（小圆点印记，绝不厚重抢戏）
+        if (subMark != null && size >= 54.dp) {
+            val dotBg = if (!unlocked) {
+                if (dark) Color(0xFF262A33) else Color(0xFFECEFF4)
+            } else if (rarity == "mythic") {
+                Color(0xFF2B2735)
+            } else if (dark) {
+                Color(0xFF1F232C)
+            } else {
+                Color.White
             }
-            val tagFg = if (unlocked) fx.highlight else MaterialTheme.colorScheme.onSurfaceVariant
-            val tagFontSize = when {
-                cornerTag.length >= 3 -> 7.sp
-                size < 62.dp -> 8.sp
-                else -> 9.sp
-            }
+            val dotBorder = if (!unlocked) Color.Gray.copy(alpha = 0.25f) else if (dark) fx.borderDark else fx.borderLight
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 3.dp, bottom = 3.dp)
-                    .clip(DesignShape.Pill)
-                    .background(tagBg, DesignShape.Pill)
-                    .border(1.dp, if (unlocked) fx.highlight.copy(alpha = 0.85f) else Color.Gray.copy(alpha = 0.3f), DesignShape.Pill)
-                    .padding(horizontal = if (cornerTag.length >= 2) 4.5.dp else 5.dp, vertical = 1.dp),
+                    .padding(end = 4.dp, bottom = 4.dp)
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(dotBg, CircleShape)
+                    .border(0.9.dp, dotBorder, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = cornerTag,
-                    color = tagFg,
-                    fontSize = tagFontSize,
-                    fontWeight = FontWeight.ExtraBold,
-                    lineHeight = (tagFontSize.value + 1f).sp,
+                    text = subMark,
+                    color = glyphTint,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 10.sp,
                 )
             }
         }
     }
 }
 
-private fun DrawScope.drawCrestDecorations(
-    rarity: String,
-    center: Offset,
-    radius: Float,
-    highlight: Color,
-    secondary: Color,
-    breath: Float,
-    unlocked: Boolean,
-) {
-    when (rarity) {
-        "mythic" -> {
-            // 双侧月桂枝弧线 + 星珠 + 顶部四芒星冠
-            val laurelColor = if (unlocked) Color(0xFFFDE047).copy(alpha = 0.86f) else highlight
-            val leftArc = Path().apply {
-                moveTo(center.x - radius * 0.72f, center.y + radius * 0.42f)
-                cubicTo(
-                    center.x - radius * 1.02f, center.y + radius * 0.10f,
-                    center.x - radius * 0.98f, center.y - radius * 0.36f,
-                    center.x - radius * 0.64f, center.y - radius * 0.68f,
-                )
-            }
-            val rightArc = Path().apply {
-                moveTo(center.x + radius * 0.72f, center.y + radius * 0.42f)
-                cubicTo(
-                    center.x + radius * 1.02f, center.y + radius * 0.10f,
-                    center.x + radius * 0.98f, center.y - radius * 0.36f,
-                    center.x + radius * 0.64f, center.y - radius * 0.68f,
-                )
-            }
-            drawPath(leftArc, laurelColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round))
-            drawPath(rightArc, laurelColor, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round))
-            // 月桂星珠
-            val pearlR = (if (unlocked) 2.2f * breath else 1.8f).dp.toPx()
-            drawCircle(highlight, pearlR, Offset(center.x - radius * 0.89f, center.y - radius * 0.08f))
-            drawCircle(highlight, pearlR, Offset(center.x + radius * 0.89f, center.y - radius * 0.08f))
-            drawCircle(laurelColor, pearlR * 0.85f, Offset(center.x - radius * 0.80f, center.y - radius * 0.42f))
-            drawCircle(laurelColor, pearlR * 0.85f, Offset(center.x + radius * 0.80f, center.y - radius * 0.42f))
-            // 顶部皇冠四芒星
-            drawSparkleStar(Offset(center.x, center.y - radius * 0.92f), (if (unlocked) 5.2f * breath else 4.2f).dp.toPx(), highlight)
-        }
-        "legend" -> {
-            // 底部对称燕尾飘带
-            val ribbonColor = if (unlocked) secondary.copy(alpha = 0.88f) else highlight
-            val leftRibbon = Path().apply {
-                moveTo(center.x - radius * 0.36f, center.y + radius * 0.56f)
-                lineTo(center.x - radius * 0.48f, center.y + radius * 0.96f)
-                lineTo(center.x - radius * 0.24f, center.y + radius * 0.84f)
-                lineTo(center.x - radius * 0.10f, center.y + radius * 0.96f)
-                lineTo(center.x - radius * 0.06f, center.y + radius * 0.62f)
-                close()
-            }
-            val rightRibbon = Path().apply {
-                moveTo(center.x + radius * 0.36f, center.y + radius * 0.56f)
-                lineTo(center.x + radius * 0.48f, center.y + radius * 0.96f)
-                lineTo(center.x + radius * 0.24f, center.y + radius * 0.84f)
-                lineTo(center.x + radius * 0.10f, center.y + radius * 0.96f)
-                lineTo(center.x + radius * 0.06f, center.y + radius * 0.62f)
-                close()
-            }
-            drawPath(leftRibbon, ribbonColor)
-            drawPath(rightRibbon, ribbonColor)
-        }
-    }
-}
-
-private fun DrawScope.drawCrestShape(
+private fun DrawScope.drawMinimalCrestShape(
     rarity: String,
     center: Offset,
     radius: Float,
     fill: Brush,
-    stroke: Color,
+    borderBrush: Brush,
+    innerStroke: Color,
     strokeWidth: Float,
     sheenPhase: Float,
     sheenColor: Color,
@@ -518,82 +412,65 @@ private fun DrawScope.drawCrestShape(
     val path = Path()
     val innerPath = Path()
     when (rarity) {
-        "mythic" -> {
-            // 10 芒桂冠神徽 + 内晶环
-            val pts = 20
-            for (i in 0 until pts) {
-                val r = if (i % 2 == 0) radius * 1.06f else radius * 0.84f
-                val a = -PI / 2.0 + 2.0 * PI * i / pts
-                val x = center.x + (r * cos(a)).toFloat()
-                val y = center.y + (r * sin(a)).toFloat()
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            path.close()
-        }
-        "legend" -> {
-            // 8 芒星耀勋章
-            val pts = 16
-            for (i in 0 until pts) {
-                val r = if (i % 2 == 0) radius * 1.05f else radius * 0.78f
-                val a = -PI / 2.0 + 2.0 * PI * i / pts
-                val x = center.x + (r * cos(a)).toFloat()
-                val y = center.y + (r * sin(a)).toFloat()
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            path.close()
+        "mythic", "rare" -> {
+            // Apple 连续圆角精工方章（Squircle 感圆角矩形）
+            val half = radius * 0.94f
+            val cr = radius * 0.56f
+            path.addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = center.x - half,
+                    top = center.y - half,
+                    right = center.x + half,
+                    bottom = center.y + half,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(cr, cr),
+                ),
+            )
+            val ih = half - 3.dp.toPx()
+            val icr = (cr - 2.2.dp.toPx()).coerceAtLeast(4f)
+            innerPath.addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = center.x - ih,
+                    top = center.y - ih,
+                    right = center.x + ih,
+                    bottom = center.y + ih,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(icr, icr),
+                ),
+            )
         }
         "epic" -> {
-            // 骑士盾形 + 内折射盾框
-            path.apply {
-                moveTo(center.x, center.y - radius)
-                lineTo(center.x + radius * 0.86f, center.y - radius * 0.56f)
-                lineTo(center.x + radius * 0.76f, center.y + radius * 0.34f)
-                lineTo(center.x, center.y + radius)
-                lineTo(center.x - radius * 0.76f, center.y + radius * 0.34f)
-                lineTo(center.x - radius * 0.86f, center.y - radius * 0.56f)
-                close()
+            // 极简柔和六边形圆润切面章
+            val pts = (0 until 6).map { i ->
+                val a = -PI / 2.0 + 2.0 * PI * i / 6.0
+                Offset(center.x + (radius * 1.02f * cos(a)).toFloat(), center.y + (radius * 1.02f * sin(a)).toFloat())
             }
-            val ir = radius * 0.82f
-            innerPath.apply {
-                moveTo(center.x, center.y - ir)
-                lineTo(center.x + ir * 0.86f, center.y - ir * 0.56f)
-                lineTo(center.x + ir * 0.76f, center.y + ir * 0.34f)
-                lineTo(center.x, center.y + ir)
-                lineTo(center.x - ir * 0.76f, center.y + ir * 0.34f)
-                lineTo(center.x - ir * 0.86f, center.y - ir * 0.56f)
-                close()
+            path.addSmoothPolygon(pts, cornerFraction = 0.22f)
+            val iPts = (0 until 6).map { i ->
+                val a = -PI / 2.0 + 2.0 * PI * i / 6.0
+                val ir = (radius * 1.02f - 3.dp.toPx()).coerceAtLeast(4f)
+                Offset(center.x + (ir * cos(a)).toFloat(), center.y + (ir * sin(a)).toFloat())
             }
-        }
-        "rare" -> {
-            // 星海六角晶钻 + 内切棱框
-            for (i in 0 until 6) {
-                val a = -PI / 2.0 + 2.0 * PI * i / 6
-                val x = center.x + (radius * cos(a)).toFloat()
-                val y = center.y + (radius * sin(a)).toFloat()
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                val ix = center.x + (radius * 0.82f * cos(a)).toFloat()
-                val iy = center.y + (radius * 0.82f * sin(a)).toFloat()
-                if (i == 0) innerPath.moveTo(ix, iy) else innerPath.lineTo(ix, iy)
-            }
-            path.close()
-            innerPath.close()
+            innerPath.addSmoothPolygon(iPts, cornerFraction = 0.22f)
         }
         else -> {
-            path.addOval(androidx.compose.ui.geometry.Rect(center.x - radius * 0.92f, center.y - radius * 0.92f, center.x + radius * 0.92f, center.y + radius * 0.92f))
+            // 普通（微雾钛银）与传说（香槟流金）：极致纯粹的精工圆章
+            val r = radius * 0.96f
+            path.addOval(androidx.compose.ui.geometry.Rect(center.x - r, center.y - r, center.x + r, center.y + r))
+            val ir = (r - 3.2.dp.toPx()).coerceAtLeast(4f)
+            innerPath.addOval(androidx.compose.ui.geometry.Rect(center.x - ir, center.y - ir, center.x + ir, center.y + ir))
         }
     }
 
     drawPath(path, fill)
 
-    // 斜向全息流光扫过（裁切在纹章轮廓内）
+    // 柔和斜向金属/玻璃镜面扫光（严格裁切在徽章内）
     if (sheenPhase > -10f && sheenColor.alpha > 0f) {
         clipPath(path) {
-            val sweepX = center.x + (sheenPhase - 0.5f) * radius * 2.4f
+            val sweepX = center.x + (sheenPhase - 0.5f) * radius * 2.2f
             drawRect(
                 brush = Brush.linearGradient(
                     colors = listOf(Color.Transparent, sheenColor, Color.Transparent),
-                    start = Offset(sweepX - radius * 0.55f, center.y - radius),
-                    end = Offset(sweepX + radius * 0.55f, center.y + radius),
+                    start = Offset(sweepX - radius * 0.45f, center.y - radius),
+                    end = Offset(sweepX + radius * 0.45f, center.y + radius),
                 ),
                 topLeft = Offset(center.x - radius * 1.2f, center.y - radius * 1.2f),
                 size = Size(radius * 2.4f, radius * 2.4f),
@@ -601,29 +478,25 @@ private fun DrawScope.drawCrestShape(
         }
     }
 
-    // 精致内圈/内盾折射细线
-    when (rarity) {
-        "mythic", "legend" -> drawCircle(Color.White.copy(alpha = 0.42f), radius * 0.70f, center, style = Stroke(1.1.dp.toPx()))
-        "epic", "rare" -> drawPath(innerPath, Color.White.copy(alpha = 0.36f), style = Stroke(1.1.dp.toPx()))
-        else -> drawCircle(Color.White.copy(alpha = 0.32f), radius * 0.76f, center, style = Stroke(1.0.dp.toPx()))
+    if (innerStroke.alpha > 0f) {
+        drawPath(innerPath, innerStroke, style = Stroke(0.85.dp.toPx()))
     }
-
-    drawPath(path, stroke, style = Stroke(strokeWidth, join = StrokeJoin.Round))
+    drawPath(path, borderBrush, style = Stroke(strokeWidth, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.drawSparkleStar(center: Offset, radius: Float, color: Color) {
-    val path = Path().apply {
-        moveTo(center.x, center.y - radius)
-        lineTo(center.x + radius * 0.28f, center.y - radius * 0.28f)
-        lineTo(center.x + radius, center.y)
-        lineTo(center.x + radius * 0.28f, center.y + radius * 0.28f)
-        lineTo(center.x, center.y + radius)
-        lineTo(center.x - radius * 0.28f, center.y + radius * 0.28f)
-        lineTo(center.x - radius, center.y)
-        lineTo(center.x - radius * 0.28f, center.y - radius * 0.28f)
-        close()
+private fun Path.addSmoothPolygon(points: List<Offset>, cornerFraction: Float) {
+    val n = points.size
+    if (n < 3) return
+    for (i in 0 until n) {
+        val prev = points[(i - 1 + n) % n]
+        val curr = points[i]
+        val next = points[(i + 1) % n]
+        val p1 = Offset(curr.x + (prev.x - curr.x) * cornerFraction, curr.y + (prev.y - curr.y) * cornerFraction)
+        val p2 = Offset(curr.x + (next.x - curr.x) * cornerFraction, curr.y + (next.y - curr.y) * cornerFraction)
+        if (i == 0) moveTo(p1.x, p1.y) else lineTo(p1.x, p1.y)
+        quadraticTo(curr.x, curr.y, p2.x, p2.y)
     }
-    drawPath(path, color)
+    close()
 }
 
 /** 入口展示卡（用于「我的」页）：展示段位、成就积分、当前佩戴徽章与一键进入成就殿堂。 */
@@ -742,11 +615,10 @@ fun AchievementHallOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.56f else 0.30f))
+            .background(Color.Black.copy(alpha = if (dark) 0.54f else 0.26f))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(14.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -1116,7 +988,7 @@ private fun AchievementWallCard(
                     text = tagText,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isEquipped) fx.textOnBadge else fx.primary,
+                    color = if (isEquipped) (if (dark) fx.textOnBadgeDark else fx.textOnBadgeLight) else fx.primary,
                 )
             }
         } else {

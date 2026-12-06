@@ -851,9 +851,14 @@ fun ScoresScreen(
     if (student != null && exam != null && (!dual || editing)) {
         ModalBottomSheet(
             onDismissRequest = { if (!state.loading) { detailId = null; editing = false } },
+            modifier = Modifier
+                .statusBarsPadding()
+                .displayCutoutPadding()
+                .padding(top = 20.dp),
             sheetMaxWidth = 560.dp,
             containerColor = if (dark) Color(0xFF1C1D22) else Color(0xFFF5F5F7),
             shape = DesignShape.Panel,
+            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
             dragHandle = {
                 Box(
                     Modifier
@@ -949,7 +954,7 @@ private fun ScoreEditor(model: GradeViewModel, exam: Exam, student: Student, onD
     var confirm by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier.fillMaxWidth().imePadding(),
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding(),
         contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

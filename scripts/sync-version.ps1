@@ -15,7 +15,16 @@ function Read-Utf8([string]$path) {
     return [IO.File]::ReadAllText($path, [Text.UTF8Encoding]::new($false))
 }
 function Write-Utf8([string]$path, [string]$content) {
-    [IO.File]::WriteAllText($path, $content, $utf8NoBom)
+    if ((Test-Path -LiteralPath $path) -and ((Read-Utf8 $path) -eq $content)) { return }
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
+        try {
+            [IO.File]::WriteAllText($path, $content, $utf8NoBom)
+            return
+        } catch [IO.IOException] {
+            if ($attempt -eq 4) { throw }
+            Start-Sleep -Milliseconds (200 * $attempt)
+        }
+    }
 }
 function Escape-Html([string]$text) {
     return $text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;')
