@@ -73,7 +73,7 @@ try {
     $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $apkSha256 = [string]$manifest.sha256
     $sizeBytes = [long]$manifest.sizeBytes
-    $sizeMb = "{0:0.2} MB" -f ($sizeBytes / 1MB)
+    $sizeMb = "{0:F2} MB" -f ($sizeBytes / 1MB)
 
     # 3. 全量 Node.js 自动化测试
     if (-not $SkipTests) {
@@ -132,8 +132,12 @@ try {
         [IO.File]::WriteAllText($notesFile, ($notesLines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
         try {
             $exists = $false
-            & gh release view $tag --repo $GithubRepo 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { $exists = $true }
+            $prevEap = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            & gh release view $tag --repo $GithubRepo 2>&1 | Out-Null
+            $viewCode = $LASTEXITCODE
+            $ErrorActionPreference = $prevEap
+            if ($viewCode -eq 0) { $exists = $true }
 
             if ($exists) {
                 & gh release edit $tag --repo $GithubRepo --title "成绩册 $tag" --notes-file $notesFile

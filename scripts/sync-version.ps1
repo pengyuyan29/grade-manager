@@ -22,7 +22,7 @@ function Escape-Html([string]$text) {
 }
 function Format-SizeMb([long]$bytes) {
     if ($bytes -le 0) { return '读取中…' }
-    if ($bytes -ge 1MB) { return ("{0:0.1} MB" -f ($bytes / 1MB)) }
+    if ($bytes -ge 1MB) { return ("{0:F1} MB" -f ($bytes / 1MB)) }
     return ("{0} KB" -f [math]::Round($bytes / 1KB))
 }
 

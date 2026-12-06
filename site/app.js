@@ -416,7 +416,7 @@ brew install caddy`,
       const codeMatch = body.match(/versionCode\s*[:：=]\s*(\d+)/i);
       const shaMatch = body.match(/sha-?256\s*[:：]\s*([0-9a-fA-F]{64})/i);
       const buildCode = codeMatch ? codeMatch[1] : '120';
-      const sizeText = apk ? formatBytes(apk.size) : '21 MB';
+      const sizeText = apk ? formatBytes(apk.size) : '1.5 MB';
       const published = String(rel.published_at || '').slice(0, 10);
 
       const set = (id, text) => {
