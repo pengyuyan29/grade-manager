@@ -47,6 +47,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     private var loadJob: Job? = null
     private var updateCheckJob: Job? = null
     private var downloadJob: Job? = null
+    private var lastSyncAtMs: Long = 0L
     private var pendingGuide: GuideMode? = determineGuideMode(
         lastSeenCode = store.lastSeenGuideVersionCode,
         hasLegacyState = store.hasLegacyState,
@@ -294,6 +295,26 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         loadJob = viewModelScope.launch { try { loadData() } catch (e: Exception) { fail(e) } }
     }
 
+    /**
+     * 切回前台时静默同步最新考试成绩与成就（25 秒节流，不打断当前浏览、失败静默忽略）。
+     * 若服务端新增了考试且用户之前正停留在最新场次，则自动切至最新考试并给出轻提示。
+     */
+    fun refreshOnForegroundIfStale(minIntervalMs: Long = 25_000L) {
+        if (server.isBlank() || token == null || state.loading || state.user == null || state.user?.mustChangePassword == true) return
+        val now = System.currentTimeMillis()
+        if (now - lastSyncAtMs < minIntervalMs) return
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            try {
+                loadData(silent = true)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                // 静默同步网络抖动不打断当前阅读；401 登录过期仍正常走 fail
+                if (e is ApiException && e.status == 401) fail(e)
+            }
+        }
+    }
+
     private fun accountKey(user: User?): String = "${server}-${user?.id ?: 0}"
 
     fun equipAchievement(achievementId: String?) {
@@ -320,7 +341,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun loadData() {
+    private suspend fun loadData(silent: Boolean = false) {
         val currentToken = token ?: return
         val api = GradeApi(server)
         val me = withContext(Dispatchers.IO) { api.request("/api/auth/me", currentToken) }
@@ -329,6 +350,9 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         val bootstrap = withContext(Dispatchers.IO) { api.request("/api/bootstrap", currentToken) }
         val classes = parseClasses(bootstrap.optJSONArray("classes") ?: JSONArray())
         val selected = state.classId?.takeIf { id -> classes.any { it.id == id } } ?: classes.firstOrNull()?.id
+        val prevExams = state.data?.exams.orEmpty()
+        val prevLatestExamId = prevExams.lastOrNull()?.id
+        val wasViewingLatest = state.examId == null || state.examId == prevLatestExamId
         val data = withContext(Dispatchers.IO) { api.dataset(currentToken, selected) }
         val myAch = if (!data.user.isTeacher) {
             try { withContext(Dispatchers.IO) { api.myAchievements(currentToken) } } catch (_: Exception) { null }
@@ -337,15 +361,24 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
             try { withContext(Dispatchers.IO) { api.classAchievements(currentToken, selected) } } catch (_: Exception) { null }
         } else null
         val savedEquip = store.equippedAchievement(accountKey(data.user))
+        val newLatestExam = data.exams.lastOrNull()
+        val hasNewExam = prevExams.isNotEmpty() && newLatestExam != null && prevExams.none { it.id == newLatestExam.id }
+        val resolvedExamId = if (hasNewExam && wasViewingLatest) {
+            newLatestExam?.id
+        } else {
+            state.examId?.takeIf { id -> data.exams.any { it.id == id } } ?: newLatestExam?.id
+        }
+        lastSyncAtMs = System.currentTimeMillis()
         state = state.copy(
             user = data.user, data = data, classes = classes, classId = selected,
-            examId = state.examId?.takeIf { id -> data.exams.any { it.id == id } } ?: data.exams.lastOrNull()?.id,
+            examId = resolvedExamId,
             studentId = state.studentId?.takeIf { id -> data.students.any { it.id == id } },
             myAchievements = myAch,
             classAchievements = clsAch,
             studentArchives = emptyMap(),
             equippedAchievementId = savedEquip,
             activeGuide = state.activeGuide ?: pendingGuide,
+            notice = if (silent && hasNewExam && newLatestExam != null) "已自动同步新考试「${newLatestExam.name}」" else state.notice,
             loading = false, error = null,
         )
     }

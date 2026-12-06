@@ -1,29 +1,29 @@
 {
-  "platform": "android",
-  "appName": "成绩册",
-  "versionName": "1.1.0",
-  "versionCode": 110,
-  "minSupportedCode": 1,
-  "forceUpdate": false,
-  "releasedAt": "2026-12-06",
-  "fileName": "gradebook-1.1.0.apk",
-  "downloadUrl": "/downloads/gradebook-1.1.0.apk",
-  "fallbackDownloadUrl": "https://github.com/pengyuyan29/grade-manager/releases/download/v1.1.0/gradebook-1.1.0.apk",
-  "githubReleaseUrl": "https://github.com/pengyuyan29/grade-manager/releases/latest",
-  "pageUrl": "/app.html",
-  "sha256": "C254C51D98A3E2729F5B72C21EF18C6A6CB1378E21851F8246240DDCE5377BB2",
-  "sizeBytes": 17528833,
-  "minAndroid": "Android 8.0+",
-  "highlights": [
-    "全新立体微光自适应 App Logo，与高透液态玻璃网页端视觉全面统一",
-    "移除演示模式，专注真实服务器连接，支持自定义公网 HTTPS 或局域网自建服务地址",
-    "双源自动检测与更新：优先从当前服务器下载安装包，失败自动切换 GitHub Release 源",
-    "保留完整总成绩/文科/理科三维度统计、炫彩成就佩戴与新安装/升级操作指引"
-  ],
-  "changelog": [
-    "升级至 v1.1.0：重绘高质感立体微光 App Logo 与官网图标，全面统一视觉语言",
-    "移除演示模式，开源版无硬编码默认服务地址，首次打开一键配置自建服务器",
-    "升级自动更新与分发通道：优先从当前服务器下载，异常时自动回退 GitHub Release 源",
-    "优化登录页服务地址管理，支持个人电脑或局域网自部署 HTTP 与公网 HTTPS"
-  ]
+    "platform":  "android",
+    "appName":  "成绩册",
+    "versionName":  "1.2.0",
+    "versionCode":  120,
+    "minSupportedCode":  1,
+    "forceUpdate":  false,
+    "releasedAt":  "2026-12-06",
+    "fileName":  "gradebook-1.2.0.apk",
+    "downloadUrl":  "/downloads/gradebook-1.2.0.apk",
+    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.2.0/gradebook-1.2.0.apk",
+    "githubReleaseUrl":  "https://github.com/pengyuyan29/grade-manager/releases/latest",
+    "pageUrl":  "/app.html",
+    "sha256":  "7D68A303537F10E1C5F20717DFB8DBF51EA7EF949436191CF4657D9E621387F8",
+    "sizeBytes":  1578775,
+    "minAndroid":  "Android 8.0+",
+    "highlights":  [
+                       "全新「星辉纹章」76 枚成就定制矢量图标与分级炫彩全息流光特效（双端同步升级）",
+                       "切回前台自动静默同步最新考试成绩与新解锁成就，无需手动刷新或重装客户端",
+                       "启用永久固定 Release 正式签名与 R8 体积优化，后续迭代均支持无缝同签名覆盖升级",
+                       "双源自动检测与更新：优先从当前服务器下载安装包，失败自动切换 GitHub Release 源"
+                   ],
+    "changelog":  [
+                      "升级至 v1.2.0：重制全部 76 枚成就图标为「星辉纹章」定制矢量图腾（九科专属图腾 + 全维度一成就一意象）",
+                      "升级五档稀有度徽章与佩戴胶囊特效：神话月桂星冠、传说燕尾飘带与旋转光芒、全稀有度动态斜向扫光",
+                      "新增切回前台自动静默刷新：服务端发布新考试后，切回 App 自动同步最新成绩与成就并给出轻提示",
+                      "规范版本迭代与永久固定 Release 正式签名（启用 R8 瘦身），彻底杜绝后续更新签名变更问题"
+                  ]
 }

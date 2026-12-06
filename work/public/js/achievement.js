@@ -1,45 +1,231 @@
 import {icon} from './icons.js';
 /**
- * 成就展示层：徽章图形、徽章墙、等级卡、获得时间线。
+ * 成就展示层：「星辉纹章」双端统一矢量徽章、动态特效、徽章墙、等级卡、获得时间线。
  * 定义与求值在服务端（lib/achievement.js），前端只负责渲染。
  */
-import { esc, fmt } from './util.js';
+import { esc } from './util.js';
 
-/* ------------------------------ 徽章形状 ------------------------------ */
+/* ------------------------------ 星辉纹章矢量系统 ------------------------------ */
 
-/** 八角星（传说）：外半径 30、内半径 13.5 交替取点。 */
-function starPath() {
-  const cx = 32; const cy = 32; const R = 30; const r = 13.5; const n = 8;
-  const pts = [];
-  for (let i = 0; i < n * 2; i += 1) {
-    const a = (-Math.PI / 2) + (i * Math.PI) / n;
-    const rad = i % 2 === 0 ? R : r;
-    pts.push((cx + rad * Math.cos(a)).toFixed(1) + ' ' + (cy + rad * Math.sin(a)).toFixed(1));
+const CREST_PALETTE = {
+  common: {
+    grad: ['#8E9BAE', '#6D7B8F', '#4E5B6E'],
+    rim: '#E2E8F0', glow: '#64748B', icon: '#FFFFFF', subBg: '#334155', subFg: '#F8FAFC',
+  },
+  rare: {
+    grad: ['#38BDF8', '#0EA5E9', '#1D4ED8'],
+    rim: '#BAE6FD', glow: '#0EA5E9', icon: '#FFFFFF', subBg: '#0C4A6E', subFg: '#E0F2FE',
+  },
+  epic: {
+    grad: ['#C084FC', '#8B5CF6', '#4F46E5'],
+    rim: '#E9D5FF', glow: '#8B5CF6', icon: '#FFFFFF', subBg: '#3B0764', subFg: '#F3E8FF',
+  },
+  legend: {
+    grad: ['#FFE066', '#F59E0B', '#B45309'],
+    rim: '#FEF3C7', glow: '#F59E0B', icon: '#FFFBEB', subBg: '#78350F', subFg: '#FEF3C7',
+  },
+  mythic: {
+    grad: ['#FF2E5B', '#FF6B2B', '#FFB700'],
+    rim: '#FEF08A', glow: '#FF2E5B', icon: '#FFFFFF', subBg: '#881337', subFg: '#FEF9C3',
+  },
+};
+
+const GLYPHS = {
+  // A. 学业里程碑
+  first_exam: '<path d="M6 20V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 5.2L18.5 8.8L6 13.4Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="4" r="1.4" fill="currentColor"/><path d="M12.1 8.8L13.1 9.8L14.9 7.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  full_attend: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><path d="M6 7.3L7.2 8.5L9.2 6.2M15.5 7.3L16.7 8.5L18.7 6.2M6 16.8L7.2 18L9.2 15.7M15.5 16.8L16.7 18L18.7 15.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  rank3: '<path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="14" width="4.5" height="5.5" rx="1" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/><rect x="9.75" y="10.5" width="4.5" height="9" rx="1" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.6"/><rect x="15" y="12.5" width="4.5" height="7" rx="1" fill="currentColor" fill-opacity="0.7" stroke="currentColor" stroke-width="1.6"/><path d="M17.25 6.2L17.9 7.8L19.5 8.1L18.2 9.2L18.6 10.8L17.25 9.9L15.9 10.8L16.3 9.2L15 8.1L16.6 7.8Z" fill="currentColor"/>',
+  rank2: '<path d="M7.5 6H16.5V10.5C16.5 13 14.5 15 12 15C9.5 15 7.5 13 7.5 10.5V6Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 7.5H5C5 10.2 6.1 11.4 7.5 11.6M16.5 7.5H19C19 10.2 17.9 11.4 16.5 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 15V18.5M8.8 18.8H15.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="9.8" r="1.6" fill="currentColor"/>',
+  rank1: '<path d="M3.8 16.5L5.2 7.8L9.6 11.4L12 5.2L14.4 11.4L18.8 7.8L20.2 16.5Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.8 19.2H19.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.4" r="1.3" fill="currentColor"/><circle cx="12" cy="13.5" r="1.4" fill="currentColor"/>',
+  g300: '<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M12 7.2L13.5 10.3L16.9 10.8L14.4 13.2L15 16.6L12 15L9 16.6L9.6 13.2L7.1 10.8L10.5 10.3Z" fill="currentColor" fill-opacity="0.88"/>',
+  g100: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M7.2 14.5V9.5L5.8 10.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.6" y="9.5" width="3.2" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="14.7" y="9.5" width="3.2" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/>',
+  g50: '<path d="M12 3.5L20 12L12 20.5L4 12Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.2L16.5 12L12 16.8L7.5 12Z" fill="currentColor" fill-opacity="0.62"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+  g10: '<path d="M10.2 12.2H13.8L13 19.5H11Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3.8C14.6 6.2 15.6 8.2 14.6 10.2C14 11.3 13 11.8 12 11.8C10.4 11.8 9.2 10.5 9.2 8.9C9.2 7.2 10.6 5.6 12 3.8Z" fill="currentColor" fill-opacity="0.9"/>',
+  g1: '<path d="M12 2.8V5.2M5.2 5.4L6.8 7M18.8 5.4L17.2 7M3.2 11H5.2M18.8 11H20.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 17.5L6.8 9.6L10 12.5L12 7.4L14 12.5L17.2 9.6L18.5 17.5Z" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.2 20H17.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="14.2" r="1.5" fill="currentColor"/>',
+  perfect: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><path d="M12 5.2L13.7 9.6L18.4 10L14.8 13.1L15.9 17.8L12 15.3L8.1 17.8L9.2 13.1L5.6 10L10.3 9.6Z" fill="currentColor"/>',
+
+  // B. 九大学科专属图腾
+  subj_yw: '<path d="M5.5 6.5C5.5 5.4 6.4 4.5 7.5 4.5H15.5C16.6 4.5 17.5 5.4 17.5 6.5V17.5C17.5 18.6 16.6 19.5 15.5 19.5H7.5C6.4 19.5 5.5 18.6 5.5 17.5V6.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8.5H13.5M8.5 12H12.2M8.5 15.5H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19.8 6.2L14.2 15.4L13.2 18.2L16 17L21 7.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>',
+  subj_sx: '<path d="M5.5 7.8C7.5 6.4 15.5 6.4 18.8 7.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M9.4 7.4L8.4 17.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.2 7.4V15.5C15.2 17 16.1 17.8 17.5 17.6C18.3 17.5 18.8 17 19.2 16.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="12.3" cy="12.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>',
+  subj_yy: '<circle cx="11.5" cy="12" r="7.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.75"/><ellipse cx="11.5" cy="12" rx="3.4" ry="7.2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M4.6 10H18.4M4.6 14H18.4" stroke="currentColor" stroke-width="1.4"/><path d="M17.2 5.2L20.4 4L19.4 7.2Z" fill="currentColor"/>',
+  subj_wl: '<ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(30 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(-30 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(90 12 12)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.72"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
+  subj_hx: '<path d="M9.5 4.2H14.5M10.4 4.2V9.2L5.6 17.2C5.1 18.1 5.7 19.2 6.8 19.2H17.2C18.3 19.2 18.9 18.1 18.4 17.2L13.6 9.2V4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 14.5H16.4L17.9 17.3C18.2 17.9 17.8 18.6 17.1 18.6H6.9C6.2 18.6 5.8 17.9 6.1 17.3Z" fill="currentColor" fill-opacity="0.45"/><circle cx="11" cy="12.2" r="1.1" fill="currentColor"/><circle cx="13.6" cy="10.4" r="0.9" fill="currentColor"/>',
+  subj_sw: '<path d="M7.5 4.2C7.5 8.2 16.5 9.2 16.5 12C16.5 14.8 7.5 15.8 7.5 19.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M16.5 4.2C16.5 8.2 7.5 9.2 7.5 12C7.5 14.8 16.5 15.8 16.5 19.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.8 6.4H15.2M9.8 9.2H14.2M9.8 14.8H14.2M8.8 17.6H15.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.82"/>',
+  subj_zz: '<path d="M12 4.5V19M7.5 19.2H16.5M5.5 8H18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 8L4.5 13.2H9.1Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M17.2 8L14.9 13.2H19.5Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="1.4" fill="currentColor"/>',
+  subj_ls: '<path d="M6.5 4.5H17.5M6.5 19.5H17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4.8V7.4C8 9.8 12 11.4 12 12C12 12.6 8 14.2 8 16.6V19.2H16V16.6C16 14.2 12 12.6 12 12C12 11.4 16 9.8 16 7.4V4.8Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.6 17.5H14.4L12 15.2Z" fill="currentColor"/>',
+  subj_dl: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/><path d="M12 4V5.8M12 18.2V20M4 12H5.8M18.2 12H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.8 8.2L13.3 13.3L8.2 15.8L10.7 10.7Z" fill="currentColor" fill-opacity="0.88" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.1" fill="#fff"/>',
+  five_strong: '<polygon points="12,3.6 19.8,9.3 16.8,18.5 7.2,18.5 4.2,9.3" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M12 3.6L16.8 18.5L4.2 9.3H19.8L7.2 18.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="3.6" r="1.4" fill="currentColor"/><circle cx="19.8" cy="9.3" r="1.4" fill="currentColor"/><circle cx="16.8" cy="18.5" r="1.4" fill="currentColor"/><circle cx="7.2" cy="18.5" r="1.4" fill="currentColor"/><circle cx="4.2" cy="9.3" r="1.4" fill="currentColor"/>',
+
+  // C. 进步成长
+  up10: '<path d="M5 18.5L17.5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 6H17.5V12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="11.2" r="1.4" fill="currentColor"/><circle cx="15.5" cy="16.8" r="1.2" fill="currentColor" fill-opacity="0.75"/>',
+  up30: '<path d="M13.5 3.5L5.8 13.2H11.5L10.2 20.5L18.5 10.4H12.7Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  up2: '<path d="M4.5 18.5H9.2V14H14V9.5H19.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 6L19.4 6V9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 12.8L19.2 6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>',
+  up3: '<path d="M12 3.8C15.2 6.5 16.2 10.2 15.2 14.5H8.8C7.8 10.2 8.8 6.5 12 3.8Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.5L5.8 15.2L8.8 15.5M15.2 12.5L18.2 15.2L15.2 15.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="1.6" fill="currentColor"/><path d="M10.4 17.2L12 20.4L13.6 17.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  beat_zhongkao: '<path d="M5.5 19V11C5.5 7.4 8.4 4.5 12 4.5C15.6 4.5 18.5 7.4 18.5 11V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.8 16.2C7.8 12.2 12.2 9.4 19.2 6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.6 5.6L19.4 6.3L17.6 9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  half_up: '<path d="M4 12H20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5" stroke-linecap="round"/><path d="M12 18.5V5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.5 9.8L12 5.3L16.5 9.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.8 15.2L12 12L15.2 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>',
+  comeback: '<path d="M12 16.5C10.5 12.8 7.5 10.5 3.6 9.6C5 13 6.8 15.2 9.4 16.4M12 16.5C13.5 12.8 16.5 10.5 20.4 9.6C19 13 17.2 15.2 14.6 16.4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 18.8V7.2M12 4.2C13.8 6 14 7.6 12 9.2C10 7.6 10.2 6 12 4.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+
+  // D. 稳定专注
+  attend_all: '<rect x="4.5" y="6" width="15" height="13.5" rx="2.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 4V7.2M15.8 4V7.2M4.5 10H19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.8 14.6L11.1 16.8L15.4 12.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  iron: '<path d="M12 4L18.8 7.4V13.2C18.8 16.6 15.8 18.8 12 20.2C8.2 18.8 5.2 16.6 5.2 13.2V7.4Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M12 8.2L15.2 11.4L12 15.4L8.8 11.4Z" fill="currentColor"/>',
+  steady3: '<path d="M4 7.5H20M4 16.5H20" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" stroke-opacity="0.72"/><path d="M4 12H7.6L9.4 9.2L12 14.8L14.4 9.8L16.2 12H20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  excel3: '<ellipse cx="12" cy="12" rx="8.2" ry="4.5" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="6.2" cy="14" r="1.6" fill="currentColor"/><circle cx="17.8" cy="10" r="1.6" fill="currentColor"/>',
+  never_drop: '<circle cx="12" cy="6.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.3V19.2M8.2 11.4H15.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.2 14.2C6.2 17.4 8.8 19.2 12 19.2C15.2 19.2 17.8 17.4 17.8 14.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.8 15.2L6.2 13.8L7.6 15.2M16.4 15.2L17.8 13.8L19.2 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+
+  // E. 挑战突破
+  all80: '<path d="M12 4.5L13.7 9.3L18.8 9.6L14.8 12.8L16.2 17.8L12 14.9L7.8 17.8L9.2 12.8L5.2 9.6L10.3 9.3Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="5.2" cy="5.5" r="1.2" fill="currentColor"/><circle cx="19" cy="5.5" r="1.2" fill="currentColor"/><circle cx="19" cy="18.2" r="1.1" fill="currentColor"/>',
+  all70: '<path d="M3.5 18.5L9.8 7.2L14 13.8L16.4 10.4L20.5 18.5Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M7.8 10.8L9.8 11.8L11.6 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  top3x5: '<path d="M6 18.8H18M7.8 18.8V12.5H16.2V18.8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4.5L13.2 7.5L16.4 7.7L13.9 9.7L14.7 12.5H9.3L10.1 9.7L7.6 7.7L10.8 7.5Z" fill="currentColor"/>',
+  double_full: '<path d="M8.8 5.4L10.1 8.8L13.5 10.1L10.1 11.4L8.8 14.8L7.5 11.4L4.1 10.1L7.5 8.8Z" fill="currentColor"/><path d="M15.8 9.2L17 12.4L20.2 13.6L17 14.8L15.8 18L14.6 14.8L11.4 13.6L14.6 12.4Z" fill="currentColor" fill-opacity="0.82"/>',
+  rate95: '<path d="M4.2 19L11.2 8.2L15.5 14.5L19.8 19Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.2 8.2V3.8L16.6 5.5L11.2 7.4" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  perfect_all: '<polygon points="7.5,5.2 16.5,5.2 20.2,10.2 12,19.4 3.8,10.2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.8 10.2H20.2M7.5 5.2L9.4 10.2L12 19.4L14.6 10.2L16.5 5.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+
+  // F. 坚持积累
+  n5: '<path d="M5.5 8.5L12 14.5L18.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 13.5L12 19.2L18.5 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/><circle cx="12" cy="6.2" r="1.6" fill="currentColor"/>',
+  n10: '<path d="M5.5 7.5L12 13L18.5 7.5M5.5 12.2L12 17.8L18.5 12.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.8L13.1 6.2L15.6 6.5L13.8 8.2L14.2 10.6L12 9.4L9.8 10.6L10.2 8.2L8.4 6.5L10.9 6.2Z" fill="currentColor"/>',
+  n20: '<path d="M5.5 5.5L17.5 17.5M18.5 5.5L6.5 17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5 14.5L9.5 19M19 14.5L14.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="11.5" r="2.6" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="1.6"/>',
+  term_full: '<circle cx="12" cy="12" r="7.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5V12L15.2 14.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.6 5.2L18.6 7.2L20.8 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+
+  // G. 班级集体
+  cls_up: '<circle cx="8" cy="10" r="2.2" fill="currentColor" fill-opacity="0.85"/><circle cx="16" cy="10" r="2.2" fill="currentColor" fill-opacity="0.85"/><circle cx="12" cy="7.2" r="2.5" fill="currentColor"/><path d="M4.5 18.2C4.5 15.6 6.8 14.2 12 14.2C17.2 14.2 19.5 15.6 19.5 18.2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  cls_all_pass: '<circle cx="12" cy="7.2" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="16.6" cy="10.5" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="14.8" cy="15.8" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="9.2" cy="15.8" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="7.4" cy="10.5" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+  cls_top3: '<path d="M12 4.2L13.1 6.8L15.9 7L13.7 8.8L14.4 11.5L12 10L9.6 11.5L10.3 8.8L8.1 7L10.9 6.8Z" fill="currentColor"/><path d="M6.4 12.2L7.2 14.1L9.2 14.3L7.7 15.6L8.2 17.6L6.4 16.5L4.6 17.6L5.1 15.6L3.6 14.3L5.6 14.1Z" fill="currentColor" fill-opacity="0.82"/><path d="M17.6 12.2L18.4 14.1L20.4 14.3L18.9 15.6L19.4 17.6L17.6 16.5L15.8 17.6L16.3 15.6L14.8 14.3L16.8 14.1Z" fill="currentColor" fill-opacity="0.82"/>',
+
+  // H. 特殊趣味
+  tie_score: '<path d="M5.5 19L10.5 5.5M18.5 19L13.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.2 6.2L4.8 8.2L8.4 11.5Z" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13.8 6.2L19.2 8.2L15.6 11.5Z" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 14.5H14.5M9.5 17H14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  nine_all: '<circle cx="6.2" cy="6.2" r="1.6" fill="currentColor"/><circle cx="12" cy="6.2" r="1.6" fill="currentColor"/><circle cx="17.8" cy="6.2" r="1.6" fill="currentColor"/><circle cx="6.2" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="17.8" cy="12" r="1.6" fill="currentColor"/><circle cx="6.2" cy="17.8" r="1.6" fill="currentColor"/><circle cx="12" cy="17.8" r="1.6" fill="currentColor"/><circle cx="17.8" cy="17.8" r="1.6" fill="currentColor"/>',
+  bottom_up: '<path d="M4.5 9.5L9.8 17.8L18.8 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 6H18.8V11.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.8" cy="17.8" r="2.1" fill="currentColor"/>',
+};
+
+function glyphKeyOf(id) {
+  const s = String(id || '');
+  if (s.startsWith('subj_')) {
+    const parts = s.split('_');
+    if (parts.length >= 2) return 'subj_' + parts[1];
   }
-  return 'M' + pts.join(' L') + ' Z';
+  return s;
 }
 
-/** 五种外圈形状（按稀有度）：圆 / 六边 / 盾 / 八角星 / 桂冠环。 */
-function shapeSvg(shape, color, bg, muted) {
-  const fill = muted ? 'var(--surface-2, #f1efe8)' : bg;
-  const stroke = muted ? 'var(--line-2, #d3d1c7)' : color;
-  const dash = (muted && shape !== 'star') ? ' stroke-dasharray="4 4"' : '';
-  switch (shape) {
-    case 'hex':
-      return `<path d="M32 3 L57.2 17.6 L57.2 46.4 L32 61 L6.8 46.4 L6.8 17.6 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"${dash}/>`;
-    case 'shield':
-      return `<path d="M32 3 L58 12 V32 C58 45 47 55 32 61 C17 55 6 45 6 32 V12 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"${dash}/>`;
-    case 'star':
-      return `<path d="${starPath()}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"${dash}/>`;
-    case 'laurel':
-      return `<circle cx="32" cy="32" r="29" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`
-        + `<circle cx="32" cy="32" r="31.6" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="${muted ? '3 5' : '3 3'}"/>`;
-    default:
-      return `<circle cx="32" cy="32" r="30" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>`;
+function cornerTagOf(id) {
+  const s = String(id || '');
+  if (s.startsWith('subj_')) {
+    if (s.endsWith('_r1')) return '1';
+    if (s.endsWith('_r2')) return '2';
+    if (s.endsWith('_r3')) return '3';
+    if (s.endsWith('_star')) return '★';
   }
+  const map = {
+    rank1: '1', rank2: '2', rank3: '3',
+    g50: '50', g10: '10', g1: 'Ⅰ', perfect: '100',
+    top3x5: '×5', rate95: '95', n5: '5', n10: '10', n20: '20', nine_all: '9',
+  };
+  return map[s] || '';
 }
 
-/** 成就名 → 徽章内的「上方小字 + 主体文案」。 */
+function starPolygon(cx, cy, outerR, innerR, points) {
+  const coords = [];
+  for (let i = 0; i < points * 2; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (-Math.PI / 2) + (Math.PI * i) / points;
+    coords.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+  }
+  return coords.join(' ');
+}
+
+let crestUidSeq = 0;
+
+/** 渲染单枚「星辉纹章」完整 SVG（含稀有度精工底座、特效光芒、24×24 专属图腾与角标）。 */
+export function crestSvg(item, state) {
+  const uid = `ac${++crestUidSeq}`;
+  const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
+  const pal = CREST_PALETTE[rar];
+  const locked = state === 'locked';
+  const active = state === 'active';
+  const fillUrl = locked ? `url(#${uid}_lk)` : `url(#${uid}_g)`;
+  const strokeCol = locked ? 'var(--line-2, #cbd5e1)' : pal.rim;
+  const glyphCol = locked ? 'var(--muted, #94a3b8)' : pal.icon;
+
+  // 背景光晕与旋转光芒（仅生效中的高稀有度）
+  let fxLayer = '';
+  if (active && (rar === 'mythic' || rar === 'legend')) {
+    const rays = rar === 'mythic' ? 12 : 8;
+    let lines = '';
+    for (let i = 0; i < rays; i += 1) {
+      const a = (Math.PI * 2 * i) / rays;
+      const x1 = (48 + 20 * Math.cos(a)).toFixed(1);
+      const y1 = (48 + 20 * Math.sin(a)).toFixed(1);
+      const x2 = (48 + 44 * Math.cos(a)).toFixed(1);
+      const y2 = (48 + 44 * Math.sin(a)).toFixed(1);
+      lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${pal.rim}" stroke-opacity="${i % 2 === 0 ? '0.72' : '0.36'}" stroke-width="${i % 2 === 0 ? '1.8' : '1'}" stroke-linecap="round"/>`;
+    }
+    fxLayer = `<circle class="ach-glow" cx="48" cy="48" r="42" fill="url(#${uid}_gl)"/><g class="ach-rays">${lines}</g>`;
+  } else if (active && (rar === 'epic' || rar === 'rare')) {
+    fxLayer = `<circle class="ach-glow" cx="48" cy="48" r="38" fill="url(#${uid}_gl)"/>`;
+  }
+
+  // 五档精工纹章底座
+  let frameLayer = '';
+  if (rar === 'mythic') {
+    const laurelCol = locked ? 'var(--line-2, #cbd5e1)' : '#FDE047';
+    frameLayer = `<path d="M18 65 C10 52 11 33 21 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<path d="M78 65 C86 52 85 33 75 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<circle cx="14.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/><circle cx="81.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/>`
+      + `<circle cx="16.5" cy="31" r="1.8" fill="${laurelCol}"/><circle cx="79.5" cy="31" r="1.8" fill="${laurelCol}"/>`
+      + `<polygon points="${starPolygon(48, 48, 33.5, 27.5, 10)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="48" r="24.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>`
+      + `<path d="M48 7.5L50.3 12.2L55 14L50.3 15.8L48 20.5L45.7 15.8L41 14L45.7 12.2Z" fill="${locked ? laurelCol : '#FEF08A'}"/>`;
+  } else if (rar === 'legend') {
+    const ribCol = locked ? 'var(--surface-2, #e2e8f0)' : '#D97706';
+    frameLayer = `<path d="M34 73L30 85L39 81L44 86L46 75M62 73L66 85L57 81L52 86L50 75" fill="${ribCol}" stroke="${strokeCol}" stroke-width="1.2" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 46, 33, 25, 8)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="1.9" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="46" r="22.5" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="1.25"/>`;
+  } else if (rar === 'epic') {
+    frameLayer = `<path d="M48 13 L75 23 V48 C75 64 63 75 48 82 C33 75 21 64 21 48 V23 Z" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<path d="M48 18.5 L69.5 26.5 V47.5 C69.5 60.5 60 69.8 48 75.8 C36 69.8 26.5 60.5 26.5 47.5 V26.5 Z" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else if (rar === 'rare') {
+    frameLayer = `<polygon points="${starPolygon(48, 48, 33, 33, 6)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 48, 27, 27, 6)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else {
+    frameLayer = `<circle cx="48" cy="48" r="30.5" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2"${locked ? ' stroke-dasharray="4 3"' : ''}/>`
+      + `<circle cx="48" cy="48" r="25.5" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-dasharray="2.5 2.5"/>`;
+  }
+
+  const sheenLayer = locked ? '' : `<ellipse cx="48" cy="34" rx="19" ry="11" fill="url(#${uid}_sh)"/>`;
+  const cyShift = rar === 'legend' ? 28.5 : 30.5;
+  const gKey = glyphKeyOf(item.id);
+  const glyphMarkup = GLYPHS[gKey] || GLYPHS.first_exam;
+  const glyphLayer = `<g transform="translate(30.5, ${cyShift}) scale(1.46)" color="${glyphCol}">${glyphMarkup}</g>`;
+
+  const tag = cornerTagOf(item.id);
+  let tagLayer = '';
+  if (tag) {
+    const pw = tag.length > 2 ? 26 : (tag.length === 2 ? 22 : 18);
+    const px = 76 - pw;
+    const py = 63;
+    tagLayer = `<g><rect x="${px}" y="${py}" width="${pw}" height="18" rx="9" fill="${locked ? 'var(--surface-2, #e2e8f0)' : pal.subBg}" stroke="${locked ? 'var(--line-2, #cbd5e1)' : pal.rim}" stroke-width="1.4"/>`
+      + `<text x="${(px + pw / 2).toFixed(1)}" y="${(py + 12.6).toFixed(1)}" text-anchor="middle" font-size="${tag.length > 2 ? '8.5' : '10.5'}" font-weight="800" fill="${locked ? 'var(--muted, #64748b)' : pal.subFg}">${esc(tag)}</text></g>`;
+  }
+
+  return `<svg viewBox="0 0 96 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}_g" x1="15%" y1="10%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="${pal.grad[0]}"/><stop offset="52%" stop-color="${pal.grad[1]}"/><stop offset="100%" stop-color="${pal.grad[2]}"/>
+      </linearGradient>
+      <linearGradient id="${uid}_lk" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="rgba(148,163,184,0.18)"/><stop offset="100%" stop-color="rgba(100,116,139,0.09)"/>
+      </linearGradient>
+      <radialGradient id="${uid}_gl" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0.46"/><stop offset="65%" stop-color="${pal.glow}" stop-opacity="0.14"/><stop offset="100%" stop-color="${pal.glow}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="${uid}_sh" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${fxLayer}${frameLayer}${sheenLayer}${glyphLayer}${tagLayer}
+  </svg>`;
+}
+
+/** 成就名 → 徽章内的「上方小字 + 主体文案」（保留导出供兼容调用）。 */
 export function badgeLabel(name) {
   const s = String(name || '');
   const m = s.match(/^([\u4e00-\u9fa5]{2})(班级|年级)/);
@@ -47,12 +233,10 @@ export function badgeLabel(name) {
   return { sub: '', main: s };
 }
 
-/** 成就卡（徽章 + 名称 + 状态脚注）。 */
+/** 成就卡（星辉纹章 + 动态流光 + 名称 + 状态脚注）。 */
 export function badgeHtml(item, idx) {
   const state = !item.unlocked ? 'locked' : (item.status === 'expired' ? 'expired' : 'active');
-  const muted = state !== 'active';
-  const lb = badgeLabel(item.name);
-  const size = lb.main.length > 4 ? 'xs' : (lb.main.length > 2 ? 'sm' : 'lg');
+  const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
 
   let meta = '';
   if (state === 'locked') {
@@ -69,12 +253,9 @@ export function badgeHtml(item, idx) {
     ? `<div class="ach-p"><i style="width:${Math.max(2, item.progress)}%"></i></div>` : '';
 
   const delay = Number.isFinite(idx) ? ` style="animation-delay:${Math.min(idx, 30) * 26}ms"` : '';
-  return `<button type="button" class="ach ${state}" data-ach="${esc(item.id)}" title="${esc(item.name)} · ${esc(item.desc)}"${delay}>
+  return `<button type="button" class="ach ${state} rar-${rar}" data-ach="${esc(item.id)}" title="${esc(item.name)} · ${esc(item.desc)}"${delay}>
     <span class="ach-b">
-      <svg viewBox="0 0 64 64" aria-hidden="true">${shapeSvg(item.shape, item.color, item.bg, muted)}</svg>
-      <span class="ach-t" style="color:${muted ? 'var(--muted)' : item.ink}">
-        ${lb.sub ? `<i>${esc(lb.sub)}</i>` : ''}<b class="${size}">${esc(lb.main)}</b>
-      </span>
+      ${crestSvg(item, state)}
     </span>
     <span class="ach-n">${esc(item.name)}</span>
     <span class="ach-m">${meta}</span>
@@ -101,17 +282,20 @@ export function sortPills(items) {
 }
 
 /**
- * 单枚成就胶囊：稀有度圆点 + 名称 + 可选小标。
+ * 单枚成就胶囊：专属微型矢量图腾 + 名称 + 可选小标（传说/神话自带流光特效）。
  * opts.interactive === false 时输出 <span>（用于回顾故事等非交互场景）。
  * opts.tag 为小标文案（如「限时」「已失效」）。
  */
 export function pillHtml(item, opts) {
   opts = opts || {};
   const state = !item.unlocked ? 'locked' : (item.status === 'expired' ? 'expired' : 'active');
-  const cls = `ach-pill ${state}${item.mode === 'timed' ? ' timed' : ''}`;
+  const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
+  const cls = `ach-pill ${state} rar-${rar}${item.mode === 'timed' ? ' timed' : ''}`;
   const style = `--pc:${item.color};--pb:${item.bg};--pi:${item.ink}`;
   const title = `${item.name} · ${item.rarityLabel || item.rarity} · ${item.desc}`;
-  const inner = `<i class="ap-dot"></i><span class="ap-n">${esc(item.name)}</span>`
+  const glyphMarkup = GLYPHS[glyphKeyOf(item.id)] || GLYPHS.first_exam;
+  const miniSvg = `<svg class="ap-ico" viewBox="0 0 24 24" aria-hidden="true">${glyphMarkup}</svg>`;
+  const inner = `${miniSvg}<span class="ap-n">${esc(item.name)}</span>`
     + (opts.tag ? `<em>${esc(opts.tag)}</em>` : '');
   if (opts.interactive === false) {
     return `<span class="${cls}" style="${style}" title="${esc(title)}">${inner}</span>`;
@@ -250,19 +434,15 @@ export function historyHtml(item) {
 }
 
 export function detailHtml(item) {
-  const lb = badgeLabel(item.name);
-  const c = LEVEL_COLOR[item.rarity] || null;
   const stateText = item.unlocked
     ? (item.status === 'expired' ? '已失效' : '生效中')
     : '未解锁';
   const stateClass = item.unlocked ? (item.status === 'expired' ? 'expired' : 'active') : 'locked';
+  const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
   return `<div class="ach-detail">
     <div class="ad-head">
-      <span class="ach-b big">
-        <svg viewBox="0 0 64 64" aria-hidden="true">${shapeSvg(item.shape, item.color, item.bg, stateClass !== 'active')}</svg>
-        <span class="ach-t" style="color:${stateClass === 'active' ? item.ink : 'var(--muted)'}">
-          ${lb.sub ? `<i>${esc(lb.sub)}</i>` : ''}<b class="${lb.main.length > 4 ? 'xs' : 'sm'}">${esc(lb.main)}</b>
-        </span>
+      <span class="ach-b big ${stateClass} rar-${rar}">
+        ${crestSvg(item, stateClass)}
       </span>
       <div class="ad-info">
         <h4>${esc(item.name)} <span class="pill ${stateClass}">${stateText}</span></h4>

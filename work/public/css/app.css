@@ -394,9 +394,30 @@ input:focus, select:focus, textarea:focus { transition: border-color .18s, box-s
 .ach-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 8px; }
 .ach { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; background: none; border: 0; border-radius: var(--radius); cursor: pointer; font: inherit; color: inherit; text-align: center; transition: background .2s var(--ease-out), transform .2s var(--ease-out); animation: badgeIn .42s var(--ease-spring) both; }
 .ach:hover { background: var(--surface-2); transform: translateY(-2px); }
-.ach-b { position: relative; width: 100%; max-width: 70px; aspect-ratio: 1 / 1; display: block; }
-.ach-b svg { width: 100%; height: 100%; display: block; }
-.ach-b.big { max-width: 84px; margin: 0 auto; }
+.ach-b { position: relative; width: 100%; max-width: 74px; aspect-ratio: 1 / 1; display: block; border-radius: 50%; overflow: visible; }
+.ach-b svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ach-b.big { max-width: 90px; margin: 0 auto; flex: none; }
+.ach.active .ach-b, .ach-b.big.active { filter: drop-shadow(0 4px 10px rgba(45, 91, 148, .16)); transition: transform .24s var(--ease-spring), filter .24s var(--ease-out); }
+.ach.active:hover .ach-b { transform: scale(1.07); }
+.ach.active.rar-mythic .ach-b, .ach-b.big.active.rar-mythic { filter: drop-shadow(0 5px 14px rgba(255, 46, 91, .34)); }
+.ach.active.rar-legend .ach-b, .ach-b.big.active.rar-legend { filter: drop-shadow(0 5px 13px rgba(245, 158, 11, .32)); }
+.ach.active.rar-epic .ach-b, .ach-b.big.active.rar-epic { filter: drop-shadow(0 4px 11px rgba(139, 92, 246, .28)); }
+.ach.active.rar-rare .ach-b, .ach-b.big.active.rar-rare { filter: drop-shadow(0 4px 10px rgba(14, 165, 233, .24)); }
+.ach-b .ach-rays { transform-origin: 48px 48px; animation: achRaySpin 16s linear infinite; }
+.ach-b .ach-glow { transform-origin: 48px 48px; animation: achGlowBreath 2.6s ease-in-out infinite; }
+.ach.active .ach-b::after, .ach-b.big.active::after {
+  content: ''; position: absolute; inset: 12%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(120deg, transparent 28%, rgba(255, 255, 255, .48) 50%, transparent 72%);
+  background-size: 240% 240%; opacity: 0; animation: achSheen 3.6s ease-in-out infinite;
+}
+.ach.active.rar-mythic .ach-b::after, .ach-b.big.active.rar-mythic::after,
+.ach.active.rar-legend .ach-b::after, .ach-b.big.active.rar-legend::after { animation-duration: 2.5s; }
+@keyframes achRaySpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes achGlowBreath { 0%, 100% { opacity: .66; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes achSheen { 0%, 15% { background-position: 140% 0; opacity: 0; } 35% { opacity: .85; } 60% { background-position: -40% 0; opacity: 0; } 100% { background-position: -40% 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ach-b .ach-rays, .ach-b .ach-glow, .ach.active .ach-b::after, .ach-b.big.active::after, .ach-pill.active::after { animation: none !important; }
+}
 .ach-t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.14; }
 .ach-t i { font-style: normal; font-size: 9px; opacity: .78; margin-bottom: 1px; }
 .ach-t b { font-weight: 800; text-align: center; word-break: break-all; padding: 0 7px; }
@@ -437,8 +458,9 @@ input:focus, select:focus, textarea:focus { transition: border-color .18s, box-s
 .ach-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: flex-start; }
 .ach-pill {
   --pc: #888780; --pb: #f1efe8; --pi: #444441;
-  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
-  padding: 4px 11px 4px 9px; border-radius: var(--radius);
+  position: relative;
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  padding: 4px 11px 4px 8px; border-radius: var(--radius);
   border: 1px solid var(--pc); background: var(--pb); color: var(--pi);
   font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.35;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -447,13 +469,24 @@ input:focus, select:focus, textarea:focus { transition: border-color .18s, box-s
 }
 button.ach-pill { cursor: pointer; font-family: inherit; }
 button.ach-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15, 23, 42, .12); }
+.ach-pill .ap-ico { width: 14px; height: 14px; flex: none; color: var(--pc); }
+.ach-pill.active.rar-mythic { background: linear-gradient(135deg, #ff2e5b, #ff6b2b, #ffb700); border-color: rgba(254, 240, 138, .9); color: #fff; box-shadow: 0 3px 12px rgba(255, 46, 91, .28); }
+.ach-pill.active.rar-mythic .ap-ico { color: #fff; }
+.ach-pill.active.rar-legend { background: linear-gradient(135deg, #ffcf33, #ff9f1a, #e67700); border-color: rgba(254, 243, 199, .9); color: #3e2200; box-shadow: 0 3px 11px rgba(245, 158, 11, .26); }
+.ach-pill.active.rar-legend .ap-ico { color: #3e2200; }
+.ach-pill.active.rar-mythic::after, .ach-pill.active.rar-legend::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, .45) 50%, transparent 75%);
+  background-size: 220% 100%; animation: achPillSweep 2.6s linear infinite;
+}
+@keyframes achPillSweep { from { background-position: 160% 0; } to { background-position: -80% 0; } }
 .ach-pill .ap-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pc); flex: none; }
 .ach-pill .ap-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ach-pill em { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: var(--radius); background: rgba(255, 255, 255, .78); color: var(--pi); flex: none; }
 .ach-pill.expired { opacity: .68; border-style: dashed; }
-.ach-pill.expired .ap-dot { background: var(--line-2); }
+.ach-pill.expired .ap-dot, .ach-pill.expired .ap-ico { color: var(--line-2); background: none; }
 .ach-pill.locked { background: var(--surface-2); border-color: var(--line-2); color: var(--muted); }
-.ach-pill.locked .ap-dot { background: var(--line-2); }
+.ach-pill.locked .ap-dot, .ach-pill.locked .ap-ico { color: var(--line-2); background: none; }
 .ach-pill.more { background: var(--surface-2); border-color: var(--line-2); color: var(--muted); font-weight: 500; border-style: dashed; }
 .ach-pill.more::before { content: '…'; margin-right: 2px; }
 @keyframes pillIn { from { opacity: 0; transform: translateY(5px) scale(.94); } to { opacity: 1; transform: none; } }

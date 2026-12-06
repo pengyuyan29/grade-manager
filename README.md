@@ -302,7 +302,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 1. 直接下载安装（推荐）
 - **从你部署的网站下载**：访问 `http(s)://<你的服务地址>/app`（部署后服务端会自动从 GitHub 拉取最新 APK 缓存至本机；如本机未缓存则自动跳转 GitHub Release 下载）。
-- **从 GitHub Releases 下载**：前往 https://github.com/pengyuyan29/grade-manager/releases/latest 下载 `gradebook-1.1.0.apk`。
+- **从 GitHub Releases 下载**：前往 https://github.com/pengyuyan29/grade-manager/releases/latest 下载 `gradebook-1.2.0.apk`。
 
 ### 2. 首次配置自建服务器地址
 - 开源发行版 APK **不内置任何默认服务地址**。
@@ -312,15 +312,15 @@ sudo nginx -t && sudo systemctl reload nginx
 - 连接成功后即可使用账号密码登录；首次安装或覆盖升级均会自动弹出交互式操作指引。
 
 ### 3. 从源码自行构建 Android APK
-需准备 **JDK 17/21** 与 **Android 36 SDK**，在仓库根目录运行：
+需准备 **JDK 17/21** 与 **Android 36 SDK**。构建脚本会自动复用系统已配置的 `ANDROID_HOME`、`JAVA_HOME`、`GRADLE_USER_HOME` 及本机已有 Gradle（也可在根目录创建 `.env.android.local` 显式指定，详见 [RELEASE-GUIDE.md](./docs/RELEASE-GUIDE.md)），不会重复下载环境：
 ```powershell
-# 构建开源通用版（无默认服务地址）
-.\scripts\build-android.ps1
+# 构建正式固定签名开源通用版（无默认服务地址）
+.\scripts\build-android.ps1 -Variant Release
 
 # 如需为学校/个人域名构建预填地址的定制安装包：
-.\scripts\build-android.ps1 -DefaultServer "https://grades.example.com"
+.\scripts\build-android.ps1 -Variant Release -DefaultServer "https://grades.example.com"
 ```
-成品输出至 `dist/android/gradebook-1.1.0.apk`。
+成品输出至 `dist/android/gradebook-<版本号>.apk`（正式签名与版本迭代规范见 [`docs/RELEASE-GUIDE.md`](./docs/RELEASE-GUIDE.md)）。
 
 ---
 

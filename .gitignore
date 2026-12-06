@@ -1,10 +1,13 @@
 # 运行数据与敏感凭据（绝不提交到开源仓库）
 work/data/
 .env
+.env.android.local
 *.pem
 *.key
 *.jks
 *.keystore
+work/android/signing/signing.properties
+work/android/signing/*.p12
 
 # 本地构建工具链、缓存与临时文件
 .tools/

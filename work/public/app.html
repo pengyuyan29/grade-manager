@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="成绩册 Android 客户端 v1.1.0 官方展示与下载页：纯无色高透液态玻璃视觉、手机与平板双栏 Bento 布局、文理科多维分析、炫彩成就徽章与双源自动更新。">
+<meta name="description" content="成绩册 Android 客户端 v1.2.0 官方展示与下载页：纯无色高透液态玻璃视觉、手机与平板双栏 Bento 布局、文理科多维分析、炫彩成就徽章与双源自动更新。">
 <meta name="theme-color" content="#f5f5f7">
 <title>成绩册 App · 官方下载与展示</title>
 <link rel="stylesheet" href="fonts/misans.css">
@@ -38,9 +38,9 @@
 
       <div class="nav-actions">
         <a class="nav-ghost" href="/">网页端登录</a>
-        <a class="nav-cta" id="navDownloadBtn" href="/downloads/gradebook-1.1.0.apk" download>
+        <a class="nav-cta" id="navDownloadBtn" href="/downloads/gradebook-1.2.0.apk" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          <span>下载 <em id="navVer">v1.1.0</em></span>
+          <span>下载 <em id="navVer">v1.2.0</em></span>
         </a>
       </div>
     </div>
@@ -52,7 +52,7 @@
       <div class="hero-copy">
         <div class="release-pill">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="heroVersionTag">v1.1.0 正式版</span>
+          <span id="heroVersionTag">v1.2.0 正式版</span>
           <span class="pill-sep" aria-hidden="true">·</span>
           <span id="heroDateTag">2026-12-06</span>
         </div>
@@ -67,7 +67,7 @@
         </p>
 
         <div class="hero-cta-row">
-          <a class="btn-download" id="heroDownloadBtn" href="/downloads/gradebook-1.1.0.apk" download>
+          <a class="btn-download" id="heroDownloadBtn" href="/downloads/gradebook-1.2.0.apk" download>
             <span class="btn-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v13m-5-5 5 5 5-5"/>
@@ -76,7 +76,7 @@
             </span>
             <span class="btn-text">
               <strong>立即下载 Android 安装包</strong>
-              <small id="heroDownloadMeta">v1.1.0 (Build 110) · 本机优先 · GitHub 兜底</small>
+              <small id="heroDownloadMeta">v1.2.0 (Build 120) · 21 MB · 本机优先 · GitHub 兜底</small>
             </span>
           </a>
 
@@ -96,11 +96,11 @@
         <dl class="spec-strip">
           <div>
             <dt>当前版本</dt>
-            <dd id="specVersion">v1.1.0</dd>
+            <dd id="specVersion">v1.2.0 (120)</dd>
           </div>
           <div>
             <dt>安装包体积</dt>
-            <dd id="specSize">读取中…</dd>
+            <dd id="specSize">21 MB</dd>
           </div>
           <div>
             <dt>系统要求</dt>
@@ -318,18 +318,18 @@
         <div class="glass-panel">
           <div class="panel-head">
             <span class="eyebrow">WHAT'S NEW</span>
-            <h3><span id="changelogVersion">v1.1.0</span> 更新内容</h3>
+            <h3><span id="changelogVersion">v1.2.0</span> 更新内容</h3>
           </div>
           <ul class="changelog-list" id="changelogList">
-            <li>全新立体微光渐变 App Logo，与官网高透液态玻璃风格全面统一</li>
-            <li>移除演示模式，专注真实自建与服务端数据直连，支持自定义 HTTPS / 局域网服务地址</li>
-            <li>升级双源自动更新：优先从当前服务器下载安装包，失败时自动切换 GitHub Release 源</li>
-            <li>完善新安装与覆盖升级操作指引，首次配置服务器即可一键连接</li>
+            <li>升级至 v1.2.0：重制全部 76 枚成就图标为「星辉纹章」定制矢量图腾（九科专属图腾 + 全维度一成就一意象）</li>
+            <li>升级五档稀有度徽章与佩戴胶囊特效：神话月桂星冠、传说燕尾飘带与旋转光芒、全稀有度动态斜向扫光</li>
+            <li>新增切回前台自动静默刷新：服务端发布新考试后，切回 App 自动同步最新成绩与成就并给出轻提示</li>
+            <li>规范版本迭代与永久固定 Release 正式签名（启用 R8 瘦身），彻底杜绝后续更新签名变更问题</li>
           </ul>
           <div class="checksum-box">
             <div class="checksum-meta">
               <span>安装包校验 (SHA-256)</span>
-              <code id="sha256Text">加载中…</code>
+              <code id="sha256Text">7D68A303537F10E1C5F20717DFB8DBF51EA7EF949436191CF4657D9E621387F8</code>
             </div>
             <button type="button" class="copy-btn" id="copyShaBtn">复制校验码</button>
           </div>
@@ -345,7 +345,7 @@
               <span class="step-num">01</span>
               <div>
                 <strong>下载官方安装包</strong>
-                <p>点击上方下载按钮获取 <code id="installFileName">gradebook-1.1.0.apk</code>（优先本机服务器直出，缺失时自动切换 GitHub Release 源）；如在微信内打开，请点击右上角「在浏览器中打开」。</p>
+                <p>点击上方下载按钮获取 <code id="installFileName">gradebook-1.2.0.apk</code>（优先本机服务器直出，缺失时自动切换 GitHub Release 源）；如在微信内打开，请点击右上角「在浏览器中打开」。</p>
               </div>
             </li>
             <li>

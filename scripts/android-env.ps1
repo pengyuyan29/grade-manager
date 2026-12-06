@@ -1,6 +1,18 @@
 ﻿$ErrorActionPreference = 'Stop'
 $gradeRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $gradeBuildRoot = $gradeRoot
+
+# 支持可选的本机环境覆盖文件（不入库），方便在不同机器固定已有环境路径
+$localEnvFile = Join-Path $gradeRoot '.env.android.local'
+if (Test-Path -LiteralPath $localEnvFile) {
+    foreach ($line in Get-Content -LiteralPath $localEnvFile) {
+        if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)\s*$') {
+            $k = $Matches[1]; $v = $Matches[2].Trim('"', "'")
+            if ($v) { Set-Item -Path "Env:$k" -Value $v }
+        }
+    }
+}
+
 # Gradle 的 Windows 测试工作进程需使用 ASCII 参数文件路径；SUBST 仅为本目录增加盘符别名。
 if ($gradeRoot -match '[^\x00-\x7F]') {
     $mappedDrive = $null
@@ -19,37 +31,80 @@ if ($gradeRoot -match '[^\x00-\x7F]') {
     if (-not $mappedDrive) { throw 'No free drive letter available for the Android build path.' }
     $gradeBuildRoot = "$mappedDrive\"
 }
-$gradeTools = Join-Path $gradeBuildRoot '.tools'
+
 $sharedRoot = $env:GRADE_TOOLS_ROOT
+
+# 1. Android 36 SDK：优先复用系统已有 ANDROID_HOME / ANDROID_SDK_ROOT，不再强制写入本项目 .tools
+$localPropsSdk = $null
+$localPropsFile = Join-Path $gradeRoot 'work/android/local.properties'
+if (Test-Path -LiteralPath $localPropsFile) {
+    $sdkLine = Get-Content -LiteralPath $localPropsFile | Where-Object { $_ -like 'sdk.dir=*' } | Select-Object -First 1
+    if ($sdkLine) {
+        $localPropsSdk = ($sdkLine.Substring('sdk.dir='.Length).Trim() -replace '\\:', ':' -replace '/', '\')
+    }
+}
 $sdkCandidates = @(
     $env:GRADE_ANDROID_SDK,
-    $(if ($sharedRoot) { Join-Path $sharedRoot '.tools/android-sdk' }),
     $env:ANDROID_HOME,
-    (Join-Path $gradeTools 'android-sdk')
+    $env:ANDROID_SDK_ROOT,
+    $(if ($sharedRoot) { Join-Path $sharedRoot '.tools/android-sdk' }),
+    $localPropsSdk,
+    (Join-Path $env:LOCALAPPDATA 'Android/Sdk')
 )
-$gradeSdk = $sdkCandidates | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'platforms/android-36/android.jar')) -and (Test-Path -LiteralPath (Join-Path $_ 'build-tools/36.0.0/aapt2.exe')) } | Select-Object -First 1
-if (-not $gradeSdk) { throw 'Android 36 SDK missing. Set GRADE_ANDROID_SDK or ANDROID_HOME.' }
-if (-not $env:JAVA_HOME) {
+$gradeSdk = $sdkCandidates | Where-Object {
+    $_ -and (Test-Path -LiteralPath (Join-Path $_ 'platforms/android-36/android.jar')) `
+       -and (Test-Path -LiteralPath (Join-Path $_ 'build-tools/36.0.0/aapt2.exe'))
+} | Select-Object -First 1
+if (-not $gradeSdk) { throw 'Android 36 SDK missing. Set ANDROID_HOME or GRADE_ANDROID_SDK.' }
+
+# 2. JDK 17/21：优先复用系统 JAVA_HOME 与标准安装目录
+if (-not $env:JAVA_HOME -or -not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin/java.exe'))) {
     $jdkCandidates = @(
-        $(if ($sharedRoot) { Join-Path $sharedRoot '.tools/jdk' }),
         'C:\Program Files\Java\jdk-21',
-        'C:\Program Files\Java\jdk-17'
+        'C:\Program Files\Java\jdk-17',
+        'C:\Program Files\Android\Android Studio\jbr',
+        $(if ($sharedRoot) { Join-Path $sharedRoot '.tools/jdk' }),
+        $(if ($localPropsSdk) { Join-Path (Split-Path -Parent $localPropsSdk) 'jdk' })
     )
     $foundJdk = $jdkCandidates | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'bin/java.exe')) } | Select-Object -First 1
     if ($foundJdk) { $env:JAVA_HOME = $foundJdk }
 }
+
 $env:ANDROID_HOME = $gradeSdk
 $env:ANDROID_SDK_ROOT = $gradeSdk
-$env:ANDROID_USER_HOME = Join-Path $gradeTools 'android-home'
-$env:ANDROID_AVD_HOME = Join-Path $gradeTools 'avd'
-$env:GRADLE_USER_HOME = Join-Path $gradeTools 'gradle-home'
-$env:TEMP = Join-Path $gradeTools 'tmp'
-$env:TMP = $env:TEMP
-$env:npm_config_cache = Join-Path $gradeTools 'npm-cache'
-$gradeReadCache = if ($sharedRoot) { Join-Path $sharedRoot 'shared-backend/.build/gradle-home/caches' } else { $null }
-if ($gradeReadCache -and (Test-Path -LiteralPath $gradeReadCache)) { $env:GRADLE_RO_DEP_CACHE = $gradeReadCache }
-foreach ($folder in @($env:ANDROID_USER_HOME, $env:ANDROID_AVD_HOME, $env:GRADLE_USER_HOME, $env:TEMP)) { New-Item -ItemType Directory -Force -Path $folder | Out-Null }
+
+# 3. 严格复用系统已有 GRADLE_USER_HOME / ANDROID_USER_HOME（绝不在项目内 .tools 下新建私藏缓存重复下载）
+if (-not $env:GRADLE_USER_HOME) {
+    $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
+}
+if (-not $env:ANDROID_USER_HOME) {
+    $env:ANDROID_USER_HOME = Join-Path $env:USERPROFILE '.android'
+}
+
 $env:PATH = "$env:JAVA_HOME\bin;$gradeSdk\platform-tools;$env:PATH"
-$gradeGradle = if ($sharedRoot) { Get-ChildItem -LiteralPath "$sharedRoot/shared-backend/.build/gradle-home/wrapper/dists/gradle-9.1.0-all" -Filter gradle.bat -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName } else { $null }
+
+# 4. 优先复用本机已解压好的 Gradle 9.1.0（避免 wrapper 重复下载 ~200MB 压缩包）
+$gradleSearchRoots = @(
+    $(if ($env:GRADLE_USER_HOME) { Join-Path $env:GRADLE_USER_HOME 'wrapper/dists/gradle-9.1.0-all' }),
+    (Join-Path $env:USERPROFILE '.gradle/wrapper/dists/gradle-9.1.0-all'),
+    $(if ($sharedRoot) { Join-Path $sharedRoot 'shared-backend/.build/gradle-home/wrapper/dists/gradle-9.1.0-all' })
+)
+# 自动探测同父级工作区下已存在的共享 gradle-9.1.0-all（如邻近项目已缓存）
+$parentOfParent = Split-Path -Parent (Split-Path -Parent $gradeRoot)
+if ($parentOfParent -and (Test-Path -LiteralPath $parentOfParent)) {
+    $siblingDist = Join-Path $parentOfParent 'musicplayer/shared-backend/.build/gradle-home/wrapper/dists/gradle-9.1.0-all'
+    if (Test-Path -LiteralPath $siblingDist) { $gradleSearchRoots += $siblingDist }
+}
+
+$gradeGradle = $null
+if ($env:GRADE_GRADLE_BIN -and (Test-Path -LiteralPath $env:GRADE_GRADLE_BIN)) {
+    $gradeGradle = $env:GRADE_GRADLE_BIN
+} else {
+    foreach ($distRoot in ($gradleSearchRoots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
+        $foundBat = Get-ChildItem -LiteralPath $distRoot -Filter 'gradle.bat' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+        if ($foundBat) { $gradeGradle = $foundBat; break }
+    }
+}
+
 $sdkProperty = 'sdk.dir=' + $gradeSdk.Replace('\','/').Replace(':','\:')
 [IO.File]::WriteAllText((Join-Path $gradeRoot 'work/android/local.properties'), $sdkProperty + "`n", [Text.UTF8Encoding]::new($false))

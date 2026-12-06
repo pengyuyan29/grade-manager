@@ -10,17 +10,18 @@ const crypto = require('node:crypto');
 const appRelease = require('../lib/app-release');
 const githubRelease = require('../lib/github-release');
 
-test('默认版本元数据返回 v1.1.0 正式版信息与双源下载路径', () => {
+test('默认版本元数据返回与当前发布清单一致的正式版信息与双源下载路径', () => {
   const prev = process.env.DATA_DIR;
   const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'grade-rel-empty-'));
   process.env.DATA_DIR = emptyDir;
   try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
     const info = appRelease.getLatestRelease();
     assert.equal(info.platform, 'android');
-    assert.equal(info.versionName, '1.1.0');
-    assert.equal(info.versionCode, 110);
-    assert.equal(info.downloadUrl, '/downloads/gradebook-1.1.0.apk');
-    assert.ok(info.fallbackDownloadUrl.includes('releases/download/v1.1.0/gradebook-1.1.0.apk'));
+    assert.equal(info.versionName, pkg.version);
+    assert.ok(Number.isInteger(info.versionCode) && info.versionCode >= 120);
+    assert.equal(info.downloadUrl, `/downloads/gradebook-${pkg.version}.apk`);
+    assert.ok(info.fallbackDownloadUrl.includes(`releases/download/v${pkg.version}/gradebook-${pkg.version}.apk`));
     assert.equal(info.pageUrl, '/app.html');
     assert.ok(info.highlights.length >= 3);
     assert.ok(info.changelog.length >= 3);
@@ -37,15 +38,15 @@ test('DATA_DIR/downloads 热更新覆盖元数据并支持完整/断点续传下
   const dlDir = path.join(tmpData, 'downloads');
   fs.mkdirSync(dlDir, { recursive: true });
   const fakeApk = Buffer.from('PK\x03\x04GRADEBOOK-TEST-APK-PAYLOAD-1234567890');
-  fs.writeFileSync(path.join(dlDir, 'gradebook-1.2.0.apk'), fakeApk);
+  fs.writeFileSync(path.join(dlDir, 'gradebook-9.9.9.apk'), fakeApk);
   fs.writeFileSync(
     path.join(dlDir, 'android-latest.json'),
     JSON.stringify({
-      versionName: '1.2.0',
-      versionCode: 120,
+      versionName: '9.9.9',
+      versionCode: 999,
       forceUpdate: true,
-      fileName: 'gradebook-1.2.0.apk',
-      downloadUrl: '/downloads/gradebook-1.2.0.apk',
+      fileName: 'gradebook-9.9.9.apk',
+      downloadUrl: '/downloads/gradebook-9.9.9.apk',
       changelog: ['测试热更新'],
     }),
   );
@@ -62,8 +63,8 @@ test('DATA_DIR/downloads 热更新覆盖元数据并支持完整/断点续传下
 
   try {
     const info = appRelease.getLatestRelease();
-    assert.equal(info.versionName, '1.2.0');
-    assert.equal(info.versionCode, 120);
+    assert.equal(info.versionName, '9.9.9');
+    assert.equal(info.versionCode, 999);
     assert.equal(info.forceUpdate, true);
     assert.equal(info.localAvailable, true);
     assert.equal(info.available, true);
@@ -78,7 +79,7 @@ test('DATA_DIR/downloads 热更新覆盖元数据并支持完整/断点续传下
     assert.deepEqual(fullBuf, fakeApk);
 
     // Range 断点续传
-    const partRes = await fetch(`http://127.0.0.1:${port}/downloads/gradebook-1.2.0.apk`, {
+    const partRes = await fetch(`http://127.0.0.1:${port}/downloads/gradebook-9.9.9.apk`, {
       headers: { Range: 'bytes=0-9' },
     });
     assert.equal(partRes.status, 206);

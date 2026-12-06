@@ -409,14 +409,14 @@ brew install caddy`,
       const res = await fetch(API_URL, { headers: { Accept: 'application/vnd.github+json' } });
       if (!res.ok) return;
       const rel = await res.json();
-      const tag = String(rel.tag_name || 'v1.1.0').trim();
+      const tag = String(rel.tag_name || 'v1.2.0').trim();
       const verNum = tag.replace(/^v/i, '');
       const body = String(rel.body || '');
       const apk = (rel.assets || []).find((a) => a && /\.apk$/i.test(a.name || ''));
       const codeMatch = body.match(/versionCode\s*[:：=]\s*(\d+)/i);
       const shaMatch = body.match(/sha-?256\s*[:：]\s*([0-9a-fA-F]{64})/i);
-      const buildCode = codeMatch ? codeMatch[1] : '110';
-      const sizeText = apk ? formatBytes(apk.size) : '16.7 MB';
+      const buildCode = codeMatch ? codeMatch[1] : '120';
+      const sizeText = apk ? formatBytes(apk.size) : '21 MB';
       const published = String(rel.published_at || '').slice(0, 10);
 
       const set = (id, text) => {
