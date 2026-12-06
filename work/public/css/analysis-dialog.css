@@ -1,0 +1,155 @@
+/* Scoped analysis surfaces; the page's existing overflow styles are never overwritten. */
+html.ca-dialog-scroll-lock,
+html.ca-dialog-scroll-lock > body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html.ca-dialog-scroll-lock { scrollbar-gutter: stable; }
+
+.ca-detail, .ca-dialog {
+  --cad-ink: #1c334d;
+  --cad-muted: #526a83;
+  --cad-blue: #265ea5;
+  --cad-edge: #d4e1ee;
+  box-sizing: border-box;
+  color-scheme: light;
+  color: var(--cad-ink);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.ca-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 5px 4px 12px;
+  border: 1px solid var(--cad-edge);
+  border-radius: var(--ca-radius, 8px);
+  background: linear-gradient(100deg, #f4f8fd, #fff 62%);
+}
+.ca-detail__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.ca-detail [data-ca-detail-title] { font-size: 14px; font-weight: 650; }
+[data-ca-detail-content][hidden] { display: none !important; }
+
+.ca-detail__open, .ca-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 1px solid #c1d5eb;
+  border-radius: var(--ca-radius, 8px);
+  color: var(--cad-blue);
+  background: #f1f6fd;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.ca-detail__open svg, .ca-dialog__close svg { width: 18px; height: 18px; }
+.ca-detail__open:active, .ca-dialog__close:active { transform: scale(.97); }
+@media (hover: hover) {
+  .ca-detail__open:hover, .ca-dialog__close:hover { border-color: #8aafd5; background: #e5effc; }
+}
+.ca-detail__open:focus-visible, .ca-dialog :focus-visible {
+  outline: 2px solid #2866af;
+  outline-offset: 2px;
+}
+
+.ca-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(95vw, 1100px);
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 1px solid #c5d6e7;
+  border-radius: var(--ca-radius, 8px);
+  background: #fff;
+  box-shadow: 0 18px 70px rgb(24 48 78 / 24%);
+  text-align: start;
+}
+.ca-dialog:not([open]) { display: none; }
+.ca-dialog[open] { display: flex; flex-direction: column; }
+.ca-dialog::backdrop { background: rgb(23 44 68 / 42%); }
+.ca-dialog__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 2.4vw, 28px);
+  border-top: 3px solid #5789c1;
+  border-bottom: 1px solid var(--cad-edge);
+  background: linear-gradient(105deg, #edf4fc, #f9fbfe 72%);
+}
+.ca-dialog__labels { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; max-height: 26vh; overflow: auto; align-self: center; overflow-wrap: anywhere; }
+.ca-dialog__head .ca-dialog__title { margin: 0; font-size: clamp(17px, 2vw, 22px); line-height: 1.35; color: var(--cad-ink); }
+.ca-dialog__head .ca-dialog__context { margin: 0; color: var(--cad-muted); font-size: 13px; line-height: 1.5; }
+.ca-dialog__close { flex: none; background: #fff; }
+.ca-dialog__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(14px, 2vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  background: #fff;
+}
+.ca-dialog .ca-dialog__body:focus-visible { outline-offset: -3px; }
+.ca-dialog__body :where(button, select, [role="button"]) { min-height: 44px; min-width: 44px; }
+/* Defaults for plain tables, without outranking the report's own cell styles. */
+:where(.ca-dialog__body table) { border-collapse: collapse; }
+:where(.ca-dialog__body th, .ca-dialog__body td) { padding: 7px 10px; border-bottom: 1px solid #e0e9f2; text-align: start; }
+:where(.ca-dialog__body th) { background-color: #f2f7fc; color: #39546f; }
+/* A bare table scrolls locally. An explicit scrolling wrapper keeps native table layout. */
+.ca-dialog__body > table, .ca-dialog__body > [data-ca-detail-content] > table { display: block; min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.ca-dialog__body :is(.ca-dialog__table-scroll, .table-wrap, .table-scroll) { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.ca-dialog__body :is(.ca-dialog__table-scroll, .table-wrap, .table-scroll) > table { display: table; width: 100%; max-width: none; overflow: visible; }
+
+@media (max-width: 640px) {
+  .ca-detail { grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; padding-inline: 10px 5px; }
+  .ca-dialog {
+    width: calc(100vw - 12px);
+    height: calc(100vh - 12px);
+    height: calc(100dvh - 12px);
+    max-height: none;
+    border-radius: var(--ca-radius, 8px);
+  }
+  .ca-dialog__head { padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+  .ca-dialog__body { padding: 12px max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ca-dialog[open] { animation: ca-dialog-appear 140ms ease-out; }
+  .ca-detail__open, .ca-dialog__close { transition: border-color 120ms, background-color 120ms; }
+}
+@keyframes ca-dialog-appear { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ca-dialog, .ca-dialog__body { animation: none; scroll-behavior: auto; }
+}

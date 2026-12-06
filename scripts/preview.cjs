@@ -1,0 +1,25 @@
+// Isolated local preview with synthetic accounts, never production data.
+const path = require('path');
+const fs = require('fs');
+process.env.DATA_DIR = fs.mkdtempSync(path.join(require('os').tmpdir(), 'gm-preview-'));
+process.env.HOST = '127.0.0.1';
+process.env.PORT = '34820';
+const root = path.join(__dirname, '../work');
+const store = require(path.join(root, 'lib/store'));
+const auth = require(path.join(root, 'lib/auth'));
+require(path.join(root, 'lib/seed')).bootstrap();
+const admin = store.all('users').find(u => u.role === 'admin');
+store.update('users', admin.id, { ...auth.hashPassword('local-preview-only'), must_change_password: false });
+store.all('students').forEach((student, i) => store.update('students', student.id, { name: '示例学生' + String(i + 1).padStart(2, '0') }));
+const student = store.all('students')[0];
+store.insert('users', { username:'student', name:'示例学生', role:'student', student_id:student.id, status:'active', must_change_password:true, ...auth.hashPassword('initial-preview') });
+const exam = store.all('exams')[0];
+const raw = { examId:'local-preview',examName:exam.name,student:student.name,sno:student.sno,subjects:[{subject:'数学',questions:[{no:'1',total:10,score:6,classAvg:7,stem:'<p>已知 x + 2 = 5，求 x 的值。</p><img src=x onerror="window.xss=true"><svg onload="window.xss=true"></svg><a href="javascript:alert(1)">解题提示</a>',answer:'3'}]}] };
+const papers = require(path.join(root,'lib/papers'));
+const preview = papers.previewReport(raw,exam.id,exam.class_ids[0],store.get('users',admin.id));
+const paper = papers.importReport(raw,exam.id,exam.class_ids[0],store.get('users',admin.id),preview.confirmation);
+const imageDir=path.join(process.env.DATA_DIR,'papers',String(paper.id));fs.mkdirSync(imageDir,{recursive:true});
+for(const name of ['sx_blank_1.png','sx_blank_2.png'])fs.writeFileSync(path.join(imageDir,name),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV54AAAAASUVORK5CYII=','base64'));
+store.update('papers',paper.id,{images:{blank:{sx:['sx_blank_1.png','sx_blank_2.png']},answer:{}}});
+store.saveSync();
+require(path.join(root,'server'));

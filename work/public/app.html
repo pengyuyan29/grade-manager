@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="成绩册 Android 客户端 v1.1.0 官方展示与下载页：纯无色高透液态玻璃视觉、手机与平板双栏 Bento 布局、文理科多维分析、炫彩成就徽章与双源自动更新。">
+<meta name="theme-color" content="#f5f5f7">
+<title>成绩册 App · 官方下载与展示</title>
+<link rel="stylesheet" href="fonts/misans.css">
+<link rel="stylesheet" href="css/app-download.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="studio-bg" aria-hidden="true">
+    <div class="studio-grid"></div>
+    <div class="studio-ring ring-a"></div>
+    <div class="studio-ring ring-b"></div>
+    <div class="studio-ring ring-c"></div>
+  </div>
+
+  <header class="top-nav">
+    <div class="nav-shell">
+      <a class="brand-link" href="/" aria-label="返回成绩管理系统网页端">
+        <span class="brand-glyph" aria-hidden="true">
+          <img src="favicon.svg" alt="" width="36" height="36" style="display:block;width:100%;height:100%;border-radius:11px">
+        </span>
+        <span class="brand-meta">
+          <strong>成绩册</strong>
+          <small>Android 客户端</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#preview">界面预览</a>
+        <a href="#features">核心特性</a>
+        <a href="#guide">安装与更新</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-ghost" href="/">网页端登录</a>
+        <a class="nav-cta" id="navDownloadBtn" href="/downloads/gradebook-1.1.0.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span>下载 <em id="navVer">v1.1.0</em></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 首屏：左侧编辑级排版与下载入口，右侧实时可交互手机/平板预览舞台 -->
+    <section class="hero" id="preview">
+      <div class="hero-copy">
+        <div class="release-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="heroVersionTag">v1.1.0 正式版</span>
+          <span class="pill-sep" aria-hidden="true">·</span>
+          <span id="heroDateTag">2026-12-06</span>
+        </div>
+
+        <h1>
+          把成绩册装进口袋，<br>
+          清晰看见每一次进步。
+        </h1>
+
+        <p class="hero-lead">
+          专为教师与学生打造的原生 Android 客户端。采用纯无色高透液态玻璃与多端 Bento 布局，直连官网实时数据，支持文理科维度切换、炫彩成就佩戴与新版本自动检测提醒。
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn-download" id="heroDownloadBtn" href="/downloads/gradebook-1.1.0.apk" download>
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v13m-5-5 5 5 5-5"/>
+                <path d="M5 19h14"/>
+              </svg>
+            </span>
+            <span class="btn-text">
+              <strong>立即下载 Android 安装包</strong>
+              <small id="heroDownloadMeta">v1.1.0 (Build 110) · 本机优先 · GitHub 兜底</small>
+            </span>
+          </a>
+
+          <a class="btn-secondary" id="githubFallbackBtn" href="https://github.com/pengyuyan29/grade-manager/releases/latest" target="_blank" rel="noopener noreferrer" hidden>
+            <span>GitHub 备用源</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+
+          <a class="btn-secondary" href="/">
+            <span>打开网页版</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <p class="availability-note" id="availabilityNote" hidden></p>
+
+        <dl class="spec-strip">
+          <div>
+            <dt>当前版本</dt>
+            <dd id="specVersion">v1.1.0</dd>
+          </div>
+          <div>
+            <dt>安装包体积</dt>
+            <dd id="specSize">读取中…</dd>
+          </div>
+          <div>
+            <dt>系统要求</dt>
+            <dd id="specMinAndroid">Android 8.0+</dd>
+          </div>
+          <div>
+            <dt>数据同步</dt>
+            <dd>与官网实时一致</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- 右侧：真实可切换的手机/平板 & 浅色/深色交互预览舞台 -->
+      <div class="stage-wrap" aria-label="客户端界面交互预览">
+        <div class="stage-controls">
+          <div class="seg-group" role="tablist" aria-label="设备形态切换">
+            <button type="button" class="seg-btn is-active" data-device="phone" role="tab" aria-selected="true">手机端</button>
+            <button type="button" class="seg-btn" data-device="pad" role="tab" aria-selected="false">平板 Bento</button>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="预览明暗切换">
+            <button type="button" class="seg-btn is-active" data-theme="light" role="tab" aria-selected="true">浅色</button>
+            <button type="button" class="seg-btn" data-theme="dark" role="tab" aria-selected="false">深色</button>
+          </div>
+        </div>
+
+        <div class="device-stage" id="deviceStage" data-device="phone" data-theme="light">
+          <div class="device-frame">
+            <div class="device-notch" aria-hidden="true"></div>
+            <div class="device-screen">
+              <!-- 平板侧栏（平板模式下显示） -->
+              <aside class="mock-rail" aria-hidden="true">
+                <span class="mock-rail-item is-active">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15v-4M13 15V8M18 15v-6"/></svg>
+                </span>
+                <span class="mock-rail-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                </span>
+              </aside>
+
+              <div class="mock-viewport">
+                <!-- 顶部高透玻璃栏 -->
+                <div class="mock-topbar">
+                  <span class="mock-glass-pill">高一（3）班</span>
+                  <div class="mock-group-tabs" role="tablist" aria-label="预览分数维度">
+                    <button type="button" class="mock-tab is-active" data-group="total">总分</button>
+                    <button type="button" class="mock-tab" data-group="science">理科</button>
+                    <button type="button" class="mock-tab" data-group="arts">文科</button>
+                  </div>
+                </div>
+
+                <!-- 响应式内容：手机单栏 / 平板左右双栏对齐 -->
+                <div class="mock-bento">
+                  <div class="mock-col-main">
+                    <!-- 成绩主卡 + 佩戴炫彩徽章 -->
+                    <div class="mock-card mock-hero-card">
+                      <div class="mock-user-row">
+                        <div class="mock-avatar">林</div>
+                        <div class="mock-user-info">
+                          <div class="mock-name-line">
+                            <strong>林同学</strong>
+                            <span class="mini-holo-badge" title="默认佩戴最高价值成就">
+                              <i></i>星耀满贯
+                            </span>
+                          </div>
+                          <small id="mockExamSub">第二次月考 · 全部九科</small>
+                        </div>
+                        <div class="mock-ring" aria-hidden="true">
+                          <svg viewBox="0 0 56 56">
+                            <circle class="ring-track" cx="28" cy="28" r="22"/>
+                            <circle class="ring-val" id="mockRingCircle" cx="28" cy="28" r="22"/>
+                          </svg>
+                          <span id="mockRingPct">84%</span>
+                        </div>
+                      </div>
+
+                      <div class="mock-kpi-row">
+                        <div>
+                          <span class="mock-kpi-label" id="mockScoreLabel">本场总分</span>
+                          <strong class="mock-kpi-num" id="mockScoreVal">886.5</strong>
+                          <small id="mockScoreFull">/ 1050</small>
+                        </div>
+                        <div>
+                          <span class="mock-kpi-label">班级名次</span>
+                          <strong class="mock-kpi-num" id="mockRankVal">第 3 名</strong>
+                          <small class="mock-delta-up" id="mockDeltaVal">↑ 较上次 +4</small>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 迷你趋势曲线卡 -->
+                    <div class="mock-card mock-trend-card">
+                      <div class="mock-card-head">
+                        <span>历次得分率走势</span>
+                        <small id="mockTrendTag">连续 3 场上升</small>
+                      </div>
+                      <svg class="mock-spark" viewBox="0 0 240 66" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                        <path id="mockTrendArea" d="M8 50 C 52 46, 78 36, 120 28 C 162 20, 194 22, 232 10 L 232 62 L 8 62 Z" fill="url(#sparkFill)"/>
+                        <path id="mockTrendLine" d="M8 50 C 52 46, 78 36, 120 28 C 162 20, 194 22, 232 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="8" cy="50" r="3" fill="currentColor"/>
+                        <circle cx="120" cy="28" r="3" fill="currentColor"/>
+                        <circle cx="232" cy="10" r="3.6" fill="currentColor"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- 右列：九科柔彩进度条 + 班均线 -->
+                  <div class="mock-col-side">
+                    <div class="mock-card mock-subjects-card">
+                      <div class="mock-card-head">
+                        <span>学科表现</span>
+                        <small>竖线为同场班均</small>
+                      </div>
+                      <div class="mock-subject-list" id="mockSubjectList"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 手机底部纯无色高透液态玻璃导航胶囊 -->
+              <div class="mock-bottom-pill" aria-hidden="true">
+                <span class="pill-droplet"></span>
+                <i class="is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M9 15v-4M14 15V8M19 15v-6"/></svg></i>
+                <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四大核心特性 Bento 展区 -->
+    <section class="features-section" id="features">
+      <div class="section-head">
+        <span class="eyebrow">DESIGNED FOR CLARITY</span>
+        <h2>每一处细节，为真实学习与教学打磨</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-tile tile-wide">
+          <div class="tile-tag">01 · OPTICAL LIQUID GLASS</div>
+          <h3>高透液态玻璃与全屏 Bento 自适应</h3>
+          <p>
+            摒弃厚重纯黑与浑浊色块。Android 13+ 启用 AGSL 边缘弯月折射与双侧纯白菲涅尔亮边，手机端底部液态水滴胶囊灵动穿梭，平板端自动展开左右等高对齐双栏、卡片内独立滚动，铺满视野不留大片空白。
+          </p>
+          <div class="glass-demo-row" aria-hidden="true">
+            <span class="glass-chip">纯无色高透玻璃</span>
+            <span class="glass-chip">柔和浮影层次</span>
+            <span class="glass-chip">浅色 / 深色无缝切换</span>
+            <span class="glass-chip">减少透明度无障碍适配</span>
+          </div>
+        </article>
+
+        <article class="bento-tile">
+          <div class="tile-tag">02 · ARTS &amp; SCIENCE</div>
+          <h3>总成绩 · 文科 · 理科三维度</h3>
+          <p>
+            与官网服务端同源计算，单场与历次趋势均可一键切换总分、文科（语数英政史地）、理科（语数英物化生），九科柔彩进度条精准标注同场班均线。
+          </p>
+          <div class="pastel-bars" aria-hidden="true">
+            <span style="--c:#5B8FF9;--w:86%"></span>
+            <span style="--c:#5AD8A6;--w:92%"></span>
+            <span style="--c:#9B86F7;--w:78%"></span>
+            <span style="--c:#F6A95F;--w:84%"></span>
+            <span style="--c:#EC79A6;--w:74%"></span>
+            <span style="--c:#56C2D6;--w:89%"></span>
+          </div>
+        </article>
+
+        <article class="bento-tile tile-dark">
+          <div class="tile-tag">03 · ACHIEVEMENT HALL</div>
+          <h3>炫彩成就殿堂，随心佩戴</h3>
+          <p>
+            同步官网全部 76 项成长成就，五大稀有度定制流光边框与粒子特效。默认佩戴最高价值成就徽章在姓名后方，也可随时前往成就殿堂自由更换。
+          </p>
+          <div class="badge-showcase">
+            <span class="holo-pill tier-mythic"><i></i>神话 · 登峰造极</span>
+            <span class="holo-pill tier-legend"><i></i>传说 · 稳居榜首</span>
+            <span class="holo-pill tier-epic"><i></i>史诗 · 连升三阶</span>
+            <span class="holo-pill tier-rare"><i></i>稀有 · 理科新星</span>
+          </div>
+        </article>
+
+        <article class="bento-tile tile-wide">
+          <div class="tile-tag">04 · LIVE SYNC &amp; AUTO UPDATE</div>
+          <h3>官网实时同步，更新与引导一步到位</h3>
+          <p>
+            登录即直连当前服务器，老师录入成绩或发布考试后手机端即时刷新；应用每次启动自动检测服务端新版本并弹出升级提醒，支持应用内直接下载安装；首次安装或升级新版本均弹出交互式操作指引，上手零门槛。
+          </p>
+          <div class="sync-steps" aria-hidden="true">
+            <div><strong>实时同步</strong><span>成绩 / 排名 / 成就秒级一致</span></div>
+            <div><strong>自动检测</strong><span>发现新版本自动弹窗提示</span></div>
+            <div><strong>双态指引</strong><span>新安装与升级专属向导</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 更新日志与安装指引 -->
+    <section class="release-section" id="guide">
+      <div class="release-grid">
+        <div class="glass-panel">
+          <div class="panel-head">
+            <span class="eyebrow">WHAT'S NEW</span>
+            <h3><span id="changelogVersion">v1.1.0</span> 更新内容</h3>
+          </div>
+          <ul class="changelog-list" id="changelogList">
+            <li>全新立体微光渐变 App Logo，与官网高透液态玻璃风格全面统一</li>
+            <li>移除演示模式，专注真实自建与服务端数据直连，支持自定义 HTTPS / 局域网服务地址</li>
+            <li>升级双源自动更新：优先从当前服务器下载安装包，失败时自动切换 GitHub Release 源</li>
+            <li>完善新安装与覆盖升级操作指引，首次配置服务器即可一键连接</li>
+          </ul>
+          <div class="checksum-box">
+            <div class="checksum-meta">
+              <span>安装包校验 (SHA-256)</span>
+              <code id="sha256Text">加载中…</code>
+            </div>
+            <button type="button" class="copy-btn" id="copyShaBtn">复制校验码</button>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-head">
+            <span class="eyebrow">INSTALL &amp; UPGRADE</span>
+            <h3>3 步完成安装或覆盖升级</h3>
+          </div>
+          <ol class="install-steps">
+            <li>
+              <span class="step-num">01</span>
+              <div>
+                <strong>下载官方安装包</strong>
+                <p>点击上方下载按钮获取 <code id="installFileName">gradebook-1.1.0.apk</code>（优先本机服务器直出，缺失时自动切换 GitHub Release 源）；如在微信内打开，请点击右上角「在浏览器中打开」。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">02</span>
+              <div>
+                <strong>授权安装并覆盖升级</strong>
+                <p>打开已下载的 APK，若系统提示「未知来源应用」，允许本次浏览器或「成绩册」安装即可。旧版本用户直接覆盖安装，账号与偏好自动保留。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">03</span>
+              <div>
+                <strong>跟随引导快速上手</strong>
+                <p>首次打开或升级进入首页时，系统将自动弹出操作指引弹窗；后续新版本发布时，应用也会自动提醒您一键升级。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-inner">
+      <p>成绩册 Android 客户端 · 与官网成绩管理系统共享账号与数据</p>
+      <div class="footer-links" id="footerLinks">
+        <a href="/">返回成绩管理系统</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="pageToast" role="status" aria-live="polite"></div>
+  <script src="js/app-download.js" defer></script>
+</body>
+</html>

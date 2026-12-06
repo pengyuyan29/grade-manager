@@ -1,0 +1,89 @@
+/* A common frame for workspace modules. Keep each report's status and chart colours. */
+.overview-list, .class-records { list-style: none; padding: 0; margin: 0; }
+.overview-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.overview-list li + li { border-top: 1px solid var(--line); }
+.overview-list li:first-child { padding-top: 0; }
+.overview-list li:last-child { padding-bottom: 0; }
+.overview-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.overview-list .btn { flex: none; }
+.overview-list p, .overview-list small { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.overview-list p { margin: 4px 0 0; }
+.class-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--card-gap); }
+.class-record { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.class-record-title, .class-record-actions { display: flex; align-items: center; gap: 8px; }
+.class-record-title .ui-icon { color: var(--primary); }
+.class-record dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 12px 0; font-size: 13px; }
+.class-record dt { color: var(--muted); }
+.class-record dd { margin: 0; }
+.class-record-actions { border-top: 1px solid var(--line); padding-top: 10px; }
+
+@media screen {
+  .content :is(.card, .rd-card, .rd-kpi, .rw-panel, .rw-subjects, .rw-summary,
+    .report-disclosure, .recap-experience, .access-closed, .career-embed) {
+    min-width: 0;
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+  }
+  .content :is(.page-intro, .rw-heading, .publication-intro, .recap-intro, .overview-summary) {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+    margin-bottom: var(--card-gap);
+    padding: var(--card-pad);
+  }
+  .content .page-intro { border-inline-start: 4px solid var(--primary); }
+  .content .card { padding: var(--card-pad); margin-bottom: var(--card-gap); }
+  .content .card > h3:first-child, .content .papers-head,
+  .content .panel-heading, .content .rd-head {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+  }
+  .content .card > h3:first-child > span:has(button) { flex-wrap: wrap; max-width: 100%; }
+  .content .grid > .card { margin-bottom: 0; }
+  .content .grid:has(> .card) { gap: var(--card-gap); margin-bottom: var(--card-gap); }
+  .content .scopebar:not(.rw-heading .scopebar) { border-radius: var(--card-radius); }
+
+  /* Scope and summary share one frame so a scope change has a visible target. */
+  .content .overview-summary { padding: 0; overflow: hidden; }
+  .content .overview-summary .scopebar { margin: 0; padding: 12px var(--card-pad); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .overview-summary .class-hero { margin: 0; border: 0; border-radius: 0; }
+  .overview-summary .hero-aside { justify-content: center; }
+  .overview-summary .hero-aside dl { grid-template-columns: 1fr; gap: 0; }
+  .overview-summary .hero-aside dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .overview-summary .hero-aside dl > div + div { border-top: 1px solid var(--line); }
+  .overview-summary .hero-aside dt { font-size: 13px; margin: 0; }
+  .overview-summary .hero-aside dd { font-size: 22px; white-space: nowrap; }
+  .overview-summary .hero-main > p, .overview-summary .hero-aside dd small { color: var(--muted); }
+  .content .dashboard-charts { gap: var(--card-gap); margin-bottom: var(--card-gap); }
+  .content .dashboard-charts .card { margin: 0; display: flex; flex-direction: column; }
+  .content .dashboard-charts .hint { margin-top: auto; padding-top: 12px; }
+  .content .workspace-tables { align-items: start; }
+
+  /* Keep the heading, chart and explanation aligned across the report grid. */
+  .content .rd-head { padding: 14px var(--card-pad); margin: 0; }
+  .content .rd-grid, .content .rd-kpis { gap: var(--card-gap); }
+  .content .rw-heading { align-items: center; }
+  .content .disclosure-body .card { box-shadow: none; }
+
+  .content .exam-term-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    gap: var(--card-gap);
+    margin: 0; padding: 0; border: 0;
+  }
+  .content .exam-record {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start;
+    padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .content .exam-record::before { display: none; }
+  .content .exam-record-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+  .content .exam-date { padding: 7px 0; border-radius: var(--radius); background: var(--surface-2); }
+  .content .paper-sub-card, .content .mobile-score-card { border-radius: var(--radius); padding: 14px; }
+  .content .paper-sub-card .ratio { font-variant-numeric: tabular-nums; }
+  .content .mobile-score-card header { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .content .mobile-score-controls { padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+  .content .publication-record { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-top: 10px; }
+}

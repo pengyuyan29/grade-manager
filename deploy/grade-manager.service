@@ -1,0 +1,26 @@
+[Unit]
+Description=Grade Manager
+After=network.target
+
+[Service]
+Type=simple
+User=grade-manager
+Group=grade-manager
+WorkingDirectory=/opt/grade-manager
+ExecStart=/opt/node-v22.22.2-linux-x64/bin/node /opt/grade-manager/server.js
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=DATA_DIR=/var/lib/grade-manager
+Environment=COOKIE_SECURE=1
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/grade-manager
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 实际地址校验在 normalizeServer 中严格限制仅放行 HTTPS 与本机/局域网私有 IPv4 的 HTTP，方便个人电脑与局域网自建部署 -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

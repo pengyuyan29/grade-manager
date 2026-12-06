@@ -1,0 +1,93 @@
+body { font-size:16px; line-height:1.85; }
+.wrap { max-width:54rem; }
+.site-header { background:#fff; }
+.site-header .wrap { padding-top:14px; padding-bottom:14px; }
+.brand { letter-spacing:0; }
+.hero { padding:30px 0 18px; }
+.hero h1 { font-family:inherit; font-size:clamp(27px,4.2vw,39px); line-height:1.35; letter-spacing:-.035em; max-width:680px; }
+.hero .lead { font-size:15px; line-height:1.85; color:var(--ink-2); max-width:650px; }
+.hero-meta { font-size:11px; letter-spacing:.08em; }
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--card-gap); margin:12px 0 24px; }
+.stats>div { padding:var(--card-pad); border:1px solid var(--line); background:var(--surface); border-radius:var(--card-radius); box-shadow:var(--shadow); }
+.stats b { font-family:inherit; font-size:23px; color:var(--ink); }
+.stats span { font-size:11px; }
+.searchbox { background:#fff; padding:18px; border-radius: var(--radius); border:1px solid var(--line); margin:20px 0; }
+.searchbox input { background:var(--surface-2); border:1px solid var(--line); border-radius: var(--radius); padding:11px 13px; font-size:14px; }
+.stage,.paths>a,.reading-library,.searchbox { background:var(--surface); border:1px solid var(--line); border-radius:var(--card-radius); box-shadow:var(--shadow); }
+.stage h2,.reading-library h2 { font-family:inherit; font-size:19px; }
+.stage-tabs button { min-height:38px; border-radius: var(--radius); transition:background-color 140ms ease; }
+.paths .go { font-family:inherit; font-size:18px; line-height:1.5; }
+.artlist>li { border-color:var(--line); }
+.reader-plan { margin:22px 0; padding:18px 20px; background:var(--primary-weak); border:1px solid var(--primary-border); border-radius: var(--radius); }
+.reader-plan>b { font-size:14px; color:var(--green-dk); }
+.reader-plan p { color:var(--ink-2); font-size:13px; margin:6px 0 12px; }
+.reader-topics { display:flex; gap:8px; flex-wrap:wrap; }
+.reader-topics a { font-size:12px; background:#fff; border:1px solid var(--primary-border); padding:6px 10px; border-radius: var(--radius); color:var(--green-dk); text-decoration:none; }
+.reader-resume { margin-top:14px; background:var(--green); color:white; border:0; border-radius: var(--radius); padding:10px 14px; cursor:pointer; font:inherit; font-size:13px; }
+.reading-library { margin:22px 0; padding:20px; }
+.reading-library h2 { margin:0 0 5px; }
+.reading-library p,.reading-library>span { color:var(--ink-2); font-size:12px; margin:5px 0 12px; }
+.reading-library>a { display:block; font-size:13px; padding:9px 0; border-top:1px solid var(--line); text-decoration:none; }
+.readtools { gap:5px; }
+.readtools button { min-width:42px; min-height:42px; font-size:12px; }
+.readtools button[aria-pressed=true] { background:var(--green); color:#fff; }
+article h1,article h2,article h3 { font-family:inherit; letter-spacing:-.02em; }
+article h1 { font-size:30px; line-height:1.45; }
+article h2 { font-size:23px; }
+.toc { background:#fff; border-color:var(--line); }
+:is(a,button,input,summary):focus-visible { outline:3px solid var(--primary-2); outline-offset:3px; }
+@media(max-width:560px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wrap { padding:0 16px; }
+  .hero { padding-top:22px; }
+  .hero h1 { font-size:28px; }
+  .hero .lead { font-size:14px; }
+  .site-nav { gap:13px; }
+  .brand small { display:none; }
+  .reader-plan { padding:15px; }
+  .reader-topics { display:grid; }
+  article h1 { font-size:25px; }
+  article h2 { font-size:21px; }
+  .reading-library { padding:16px; }
+  .readtools { right:10px; bottom:12px; }
+}
+@media(prefers-reduced-motion:reduce) { .stage-tabs button { transition:none; } }
+
+.readtools .ui-icon { width:17px; height:17px; }
+/* 仪表盘外壳；正文沿用阅读排版。 */
+@media screen {
+  .page, html.embedded .page { padding-top: 14px; }
+  .wrap.career-home, html.embedded .wrap.career-home { max-width: 1200px; }
+  .hero { padding: 0; margin-bottom: 12px; }
+  .hero h1 { font-size: 22px; line-height: 1.4; margin: 0; }
+  .career-home h2 { margin: 0 0 10px; font-size: 16px; }
+  .career-home .stats { margin: 12px 0; gap: 12px; }
+  .career-home :is(.stats > div, .searchbox, .stage, .reading-library, .site-section, .faq) { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: none; }
+  .career-home :is(.searchbox, .stage, .reading-library, .paths, .stepper) { margin: 12px 0; }
+  .career-home .stats b { font-size: 26px; }
+  .career-home .stats > div { padding: 10px 14px; }
+  #search-empty:empty { display: none; }
+  .career-home .stage-panel a, .career-home .paths a { padding: 10px 12px; border-radius: var(--radius); }
+  .career-home .stage-tabs { margin-bottom: 10px; }
+  .career-home .directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .career-home .directory-grid .site-section { margin: 0; min-width: 0; }
+  .career-home .artlist > li { padding-block: 10px; }
+  .career-home .artlist .desc { display: none; }
+  .career-home .stepper { gap: 6px; }
+  .site-header .wrap { padding-block: 10px; }
+  .brand small { display: none; }
+  .reader-plan { margin: 12px 0; padding: 12px; }
+  .reader-plan > b { display: block; margin-bottom: 8px; }
+  .readtools button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 8px; display: grid; place-items: center; border-radius: var(--radius); }
+  .readtools .ui-icon { width: 20px; height: 20px; }
+}
+@media screen and (max-width: 640px) {
+  .wrap, html.embedded .wrap { padding-inline: 10px; }
+  .hero h1 { font-size: 19px; }
+  .career-home .directory-grid { grid-template-columns: minmax(0, 1fr); }
+  .career-home .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .career-home :is(.searchbox, .stage, .reading-library, .site-section, .faq) { padding: 12px; }
+  .stage-tabs button, .reader-topics a, .readtools button { min-height: 44px; }
+  .readtools button { width: 44px; height: 44px; min-width: 44px; }
+  .readtools { right: 10px; bottom: 12px; }
+}

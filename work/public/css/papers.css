@@ -1,0 +1,45 @@
+/* 试卷讲评页样式 */
+.papers-wrap .papers-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.papers-wrap .papers-head h3 { margin: 0; }
+.papers-wrap .chip { border: 1px solid var(--line); background: transparent; border-radius: var(--radius); padding: 3px 12px; margin: 0 4px 4px 0; cursor: pointer; font-size: 13px; }
+.papers-wrap .chip.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.paper-sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.paper-sub-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.paper-sub-card b { font-size: 13px; }
+.paper-sub-card .ratio { font-size: 22px; font-weight: 700; }
+.paper-sub-card small { color: var(--muted); font-size: 11px; }
+.paper-sub-card.good .ratio { color: var(--up); }
+.paper-sub-card.bad .ratio { color: var(--down); }
+.ratio-chip { display: inline-block; border-radius: var(--radius); padding: 1px 8px; font-size: 12px; background: var(--surface-2); }
+.ratio-chip.warn { background: var(--warn-bg); color: var(--warn); }
+.ratio-chip.bad { background: var(--down-bg); color: var(--down); }
+tr.good td { background: var(--up-bg); }
+tr.bad td { background: var(--down-bg); }
+.q-answer { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paper-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.paper-imgs a { display: block; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface-2); }
+.paper-imgs img { width: 100%; display: block; min-height: 120px; object-fit: cover; }
+.small { font-size: 12px; }
+.form-row { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.papers-wrap .danger:not(.btn) { color: var(--down); }
+
+/* 考试总结与分科建议 */
+.paper-summary { line-height: 1.9; font-size: 14px; color: var(--text); }
+.paper-summary p { margin: 6px 0; text-indent: 2em; }
+.advice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.advice-item { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface-2); }
+.advice-item > summary { cursor: pointer; padding: 9px 14px; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+.advice-item > summary > .ui-icon { color: var(--muted); transition: transform .15s; }
+.advice-item[open] > summary > .ui-icon { transform: rotate(90deg); }
+.advice-item > summary:hover { background: var(--primary-weak); }
+.advice-sub { font-weight: 600; }
+.advice-body { padding: 2px 14px 12px; line-height: 1.8; font-size: 13.5px; color: var(--text); }
+.advice-body p { margin: 3px 0; text-indent: 0; }
+.advice-verdict { margin: 4px 0 10px; padding: 8px 12px; background: var(--primary-weak); border-left: 3px solid var(--primary-strong); border-radius: var(--radius); font-weight: 700; color: var(--primary-strong); font-size: 13.5px; letter-spacing: .3px; }
+.advice-sec { margin: 12px 0 4px !important; }
+.advice-sec strong { color: var(--primary-strong); }
+.advice-li { position: relative; padding-left: 14px; margin: 4px 0; }
+.advice-li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--primary-2); }
+.advice-edit { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; padding-right: 4px; }
+.advice-edit label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+.advice-edit textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; font: inherit; font-size: 13px; line-height: 1.7; resize: vertical; background: #fff; }

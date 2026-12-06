@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#315287"/>
+      <stop offset="55%" stop-color="#1E3050"/>
+      <stop offset="100%" stop-color="#121B2E"/>
+    </linearGradient>
+    <linearGradient id="card" x1="16" y1="14" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e9eff8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="15.4" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+  <rect x="17" y="12" width="32" height="37" rx="6" fill="rgba(255,255,255,0.28)"/>
+  <rect x="14" y="15" width="33" height="37" rx="6" fill="url(#card)"/>
+  <rect x="19" y="19" width="1.5" height="29" rx="0.75" fill="rgba(45,91,148,0.18)"/>
+  <rect x="23" y="21" width="13" height="2.6" rx="1.3" fill="#2d5b94" opacity="0.85"/>
+  <rect x="23.5" y="37" width="5.2" height="9" rx="1.6" fill="#6fa3fa"/>
+  <rect x="30.2" y="33" width="5.2" height="13" rx="1.6" fill="#5ad8a6"/>
+  <rect x="36.9" y="28" width="5.2" height="18" rx="1.6" fill="#2d5b94"/>
+  <path d="M25 33.5 L32.5 29 L40 22" fill="none" stroke="#2d5b94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41.5 18 L42.6 20.6 L45.2 21.7 L42.6 22.8 L41.5 25.4 L40.4 22.8 L37.8 21.7 L40.4 20.6 Z" fill="#f5a623"/>
+</svg>

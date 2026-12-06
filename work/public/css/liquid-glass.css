@@ -1,0 +1,379 @@
+/* ==========================================================================
+   成绩管理系统 · 高透液态玻璃视觉统一层（对齐 Android v1.1.0 风格）
+   纯无色高透玻璃 + 柔和浮起阴影 + 统一数字强调色 (#2D5B94) + 九科柔彩序列
+   ========================================================================== */
+
+:root {
+  --ui-bg: #f5f5f7;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f7f8fa;
+  --ui-hover: rgba(15, 23, 42, 0.045);
+  --ui-border: rgba(15, 23, 42, 0.075);
+  --ui-border-strong: rgba(15, 23, 42, 0.13);
+  --ui-text: #14171f;
+  --ui-text-2: #4e5768;
+  --ui-text-3: #788294;
+  --ui-brand: #2d5b94;
+  --ui-brand-50: rgba(45, 91, 148, 0.08);
+  --ui-brand-100: rgba(45, 91, 148, 0.14);
+  --ui-brand-500: #4c7ec0;
+  --ui-brand-600: #2d5b94;
+  --ui-brand-700: #234978;
+  --ui-brand-800: #1b385d;
+  --ui-success: #2ea473;
+  --ui-success-soft: rgba(66, 189, 138, 0.12);
+  --ui-danger: #e05666;
+  --ui-danger-soft: rgba(235, 107, 121, 0.12);
+  /* 同步 Android 柔彩九科色盘 */
+  --ui-series-1: #5b8ff9;
+  --ui-series-2: #5ad8a6;
+  --ui-series-3: #9b86f7;
+  --ui-series-4: #f6a95f;
+  --ui-series-5: #ec79a6;
+  --ui-series-6: #56c2d6;
+  --ui-series-7: #7ac97e;
+  --ui-series-8: #f3c65f;
+  --ui-series-9: #6fb3f2;
+  --ui-band-1: #2d5b94;
+  --ui-band-2: #5b8ff9;
+  --ui-band-3: #9b86f7;
+  --ui-band-4: #eb6b79;
+  --ui-r-sm: 10px;
+  --ui-r-md: 14px;
+  --ui-r-lg: 20px;
+  --ui-r-xl: 26px;
+  --ui-shadow-sm: 0 4px 12px -6px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ui-shadow-md: 0 14px 32px -16px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --ui-shadow-lg: 0 28px 60px -22px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-rim: rgba(255, 255, 255, 0.94);
+}
+
+/* ---------------- 全局无色画布与柔光 ---------------- */
+body {
+  background:
+    radial-gradient(ellipse 68% 44% at 14% 0%, rgba(255, 255, 255, 0.9), transparent 62%),
+    radial-gradient(ellipse 56% 40% at 92% 96%, rgba(226, 232, 240, 0.45), transparent 58%),
+    var(--ui-bg);
+  background-attachment: fixed;
+}
+
+/* ---------------- 登录页：纯无色高透液态玻璃分栏卡片 ---------------- */
+.auth-wrap.login-page {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.95), transparent 52%),
+    radial-gradient(circle at 86% 88%, rgba(224, 229, 238, 0.56), transparent 54%),
+    #f5f5f7;
+}
+.auth-wrap.login-page::before,
+.auth-wrap.login-page::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.auth-wrap.login-page::before { width: 680px; height: 680px; top: -220px; right: -160px; }
+.auth-wrap.login-page::after { width: 540px; height: 540px; bottom: -220px; left: -140px; }
+
+.login-page .login-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 30px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    0 32px 70px -26px rgba(15, 23, 42, 0.2),
+    0 4px 16px -4px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 #ffffff;
+}
+.login-card .auth-aside {
+  background:
+    radial-gradient(circle at 82% 86%, rgba(45, 91, 148, 0.08), transparent 62%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(242, 244, 248, 0.62));
+  color: var(--ui-text);
+  border-right: 1px solid var(--ui-border);
+}
+.login-card .auth-aside::before {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 0.9px, transparent 0.9px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(145deg, transparent 10%, #000);
+}
+.login-card .aa-brand > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.22), inset 0 1px 0 #fff;
+}
+.login-card .aa-story h1 { color: var(--ui-text); }
+.login-card .aa-foot li { color: var(--ui-text-2); }
+.login-card .aa-foot li + li::before { background: var(--ui-brand); opacity: 0.45; }
+
+/* 立体书本插画改为通透玻璃白 + 柔彩柱条 */
+.gradebook-cover {
+  border-color: rgba(255, 255, 255, 0.95);
+  background: linear-gradient(145deg, #ffffff, #edf0f6);
+  box-shadow:
+    0 2px #e5e8ef,
+    0 4px #f6f7fa,
+    0 6px #d5dbe6,
+    0 9px #eceff5,
+    4px 22px 30px -10px rgba(15, 23, 42, 0.22);
+}
+.gradebook-cover::before {
+  background: repeating-linear-gradient(to bottom, #c6cedb 0 1px, #ffffff 1px 3px, #b8c2d2 3px 5px, transparent 5px 16px);
+}
+.gradebook-page {
+  border-color: rgba(15, 23, 42, 0.08);
+  background: linear-gradient(90deg, #f3f5f8, #ffffff 14%, #fafbfd);
+  box-shadow: 0 2px #e8ecf2, 0 4px #f5f7fa;
+}
+.gradebook-heading {
+  background: linear-gradient(#2d5b94 0 0) no-repeat left top / 72% 5px,
+              linear-gradient(#d5dce6 0 0) no-repeat left 11px / 100% 2px;
+}
+.gradebook-bars {
+  border-bottom-color: #d6dde8;
+  background: repeating-linear-gradient(to top, transparent 0 17px, #edf0f5 17px 18px);
+}
+.gradebook-bars i { border-radius: 3px 3px 0 0; background: #5b8ff9; }
+.gradebook-bars i:nth-child(2) { background: #5ad8a6; }
+.gradebook-bars i:nth-child(3) { background: #9b86f7; }
+.gradebook-bars i:nth-child(4) { background: #f6a95f; }
+.gradebook-bars i:nth-child(5) { background: #ec79a6; }
+.gradebook-bars i:nth-child(6) { background: #56c2d6; }
+.gradebook-bars i:last-child { background: #2d5b94; }
+
+.login-card .auth-main { background: rgba(255, 255, 255, 0.42); }
+.login-form input:is([type=text], [type=password]) {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  border-color: var(--ui-border-strong);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.login-form input:focus {
+  border-color: var(--ui-brand);
+  box-shadow: 0 0 0 3px rgba(45, 91, 148, 0.14);
+}
+.login-form .btn.login-submit {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border-strong);
+  box-shadow:
+    0 12px 26px -12px rgba(15, 23, 42, 0.24),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 #ffffff;
+  font-weight: 700;
+}
+.login-form .btn.login-submit:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 32px -12px rgba(45, 91, 148, 0.28),
+    0 3px 8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 #ffffff;
+}
+.login-submit .ui-icon { color: var(--ui-brand); }
+
+.auth-app-banner {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 #fff;
+}
+.auth-app-icon { background: var(--ui-brand-50); color: var(--ui-brand); border-radius: 12px; }
+.auth-app-go { color: var(--ui-brand); }
+
+.auth-card.password-gate {
+  border-radius: 28px;
+  border-top: 0;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+/* ---------------- 应用外壳：高透玻璃侧边栏、悬浮顶栏与液态胶囊底栏 ---------------- */
+.shell.app { background: transparent; }
+
+.app-sidebar {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-right: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 1px 0 0 rgba(15, 23, 42, 0.06);
+}
+.app-logo {
+  border-radius: 12px;
+  background: linear-gradient(155deg, #ffffff 0%, #f1f4f9 100%);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.2), inset 0 1px 0 #fff;
+}
+.app-nav a {
+  border-radius: 14px;
+  color: var(--ui-text-2);
+}
+.app-nav a:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ui-text);
+}
+.app-nav a[aria-current="page"] {
+  background: #ffffff;
+  color: var(--ui-text);
+  font-weight: 650;
+  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.22), 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #fff;
+}
+.app-nav a[aria-current="page"] .ui-icon { color: var(--ui-brand); }
+
+.app-topbar {
+  background: rgba(245, 245, 247, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.065);
+}
+.app-class {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.app-sidebar-download {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 #fff;
+}
+
+/* 手机端悬浮高透玻璃底部导航胶囊 */
+@media (max-width: 959.98px) {
+  .app-tabbar {
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 18px 36px -14px rgba(15, 23, 42, 0.24),
+      0 2px 8px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 #ffffff;
+  }
+  .app-tabbar a[aria-current="page"],
+  .app-menu summary.is-current {
+    color: var(--ui-text);
+  }
+  .app-tabbar a[aria-current="page"] .app-tab-icon,
+  .app-menu summary.is-current .app-tab-icon {
+    background: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.2);
+  }
+}
+
+/* ---------------- 卡片、按钮、数字色彩与弹窗统一 ---------------- */
+.card,
+.ui-card,
+.scopebar,
+.class-hero,
+.student-profile,
+.insight-card,
+.stat-tile,
+.dash-summary,
+.report-card {
+  border-radius: 22px;
+  border-color: var(--ui-border);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--ui-shadow-md);
+}
+.card > h3::before {
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ui-brand);
+}
+
+/* 统一核心数字颜色为 #2D5B94（对齐 Android NumberAccent） */
+.hero-value,
+.report-score,
+.dash-headline-value,
+.stat-tile .v,
+.profile-metrics dd,
+.count-value {
+  color: var(--ui-brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn,
+.ui-btn {
+  border-radius: 999px;
+  font-weight: 600;
+}
+.btn.primary,
+.ui-btn-primary {
+  background: linear-gradient(180deg, #3567a6 0%, #2d5b94 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px -12px rgba(45, 91, 148, 0.65);
+}
+.btn.primary:hover,
+.ui-btn-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+.btn.ghost,
+.ui-btn-ghost {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--ui-border-strong);
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.14);
+}
+.btn.ghost:hover,
+.ui-btn-ghost:hover {
+  background: #ffffff;
+}
+.btn.small { border-radius: 999px; }
+
+input[type=text],
+input[type=password],
+input[type=search],
+input[type=number],
+input[type=date],
+select,
+textarea {
+  border-radius: 14px;
+  border-color: var(--ui-border-strong);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* 弹窗高透液态玻璃风格 */
+.modal-box,
+dialog.analysis-dialog {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.tag,
+.role-badge,
+.scopebar .sb-tag {
+  border-radius: 999px;
+}
+
+@media (max-width: 720px) {
+  .login-card .auth-aside { border-right: 0; border-bottom: 1px solid var(--ui-border); }
+}

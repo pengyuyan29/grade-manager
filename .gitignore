@@ -1,0 +1,36 @@
+# 运行数据与敏感凭据（绝不提交到开源仓库）
+work/data/
+.env
+*.pem
+*.key
+*.jks
+*.keystore
+
+# 本地构建工具链、缓存与临时文件
+.tools/
+node_modules/
+dist/
+*.log
+*.pid
+*.bak
+
+# Android 构建与本地环境
+work/android/.gradle/
+work/android/.kotlin/
+work/android/.idea/
+work/android/build/
+work/android/app/build/
+work/android/local.properties
+work/android/*.iml
+
+# 私有运维与部署记录（公开开源前排除）
+scripts/release_local.py
+scripts/pull_server.py
+scripts/check-ui.cjs
+docs/current-production.json
+docs/deployment-*/
+docs/服务器维护说明.md
+
+# 系统文件
+.DS_Store
+Thumbs.db

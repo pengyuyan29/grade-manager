@@ -1,0 +1,419 @@
+package cn.gradebook.app
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import cn.gradebook.app.data.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+
+data class AppState(
+    val user: User? = null, val data: Dataset? = null, val classes: List<SchoolClass> = emptyList(),
+    val classId: Int? = null, val examId: Int? = null, val studentId: Int? = null, val scoreGroup: String = "total",
+    val myAchievements: AchievementArchive? = null,
+    val classAchievements: ClassAchievementOverview? = null,
+    val studentArchives: Map<Int, AchievementArchive> = emptyMap(),
+    val equippedAchievementId: String? = null,
+    val availableUpdate: AppReleaseInfo? = null,
+    val showUpdateDialog: Boolean = false,
+    val checkingUpdate: Boolean = false,
+    val downloadProgress: Float? = null,
+    val downloadStatus: String? = null,
+    val downloadedApkPath: String? = null,
+    val updateError: String? = null,
+    val activeGuide: GuideMode? = null,
+    val loading: Boolean = false, val error: String? = null, val notice: String? = null,
+    val captchaKey: String? = null, val captchaReady: Boolean = false, val captchaGeneration: Int = 0,
+) {
+    /** 当前登录账号佩戴的成就徽章：优先用户手动选择，否则自动佩戴价值最高的已解锁成就。 */
+    val equippedAchievement: AchievementItem?
+        get() = myAchievements?.resolveEquipped(equippedAchievementId)
+}
+
+class GradeViewModel(application: Application) : AndroidViewModel(application) {
+    private val appContext = application.applicationContext
+    private val store = SessionStore(application)
+    private var token = store.token()
+    private var loadJob: Job? = null
+    private var updateCheckJob: Job? = null
+    private var downloadJob: Job? = null
+    private var pendingGuide: GuideMode? = determineGuideMode(
+        lastSeenCode = store.lastSeenGuideVersionCode,
+        hasLegacyState = store.hasLegacyState,
+        currentCode = BuildConfig.VERSION_CODE,
+    )
+    var state by mutableStateOf(AppState()); private set
+    var server by mutableStateOf(store.server); private set
+    var theme by mutableStateOf(store.theme); private set
+    var reduceTransparency by mutableStateOf(store.reduceTransparency); private set
+    var reduceMotion by mutableStateOf(store.reduceMotion); private set
+
+    init {
+        if (server.isNotBlank()) {
+            if (token != null) refresh() else loadCaptcha()
+        }
+        checkAppUpdate(manual = false)
+    }
+
+    fun updateTheme(value: String) { theme = value; store.theme = value }
+    fun updateTransparency(value: Boolean) { reduceTransparency = value; store.reduceTransparency = value }
+    fun updateMotion(value: Boolean) { reduceMotion = value; store.reduceMotion = value }
+    fun dismissNotice() { state = state.copy(notice = null) }
+
+    private fun errorMessage(error: Exception): String = when (error) {
+        is ApiException -> error.message ?: "请求失败"
+        is IllegalArgumentException -> error.message ?: "输入有误"
+        is IOException -> "暂时无法连接，请检查网络或服务地址后重试"
+        else -> "数据读取失败，请重试"
+    }
+
+    private fun fail(error: Exception) {
+        if (error is CancellationException) throw error
+        if (error is ApiException && error.status == 401 && token != null) {
+            token = null; store.clear()
+            state = AppState(
+                error = "登录已过期，请重新登录",
+                availableUpdate = state.availableUpdate,
+                showUpdateDialog = state.showUpdateDialog,
+                downloadedApkPath = state.downloadedApkPath,
+            )
+            if (server.isNotBlank()) loadCaptcha()
+        } else state = state.copy(loading = false, error = errorMessage(error))
+    }
+
+    fun changeServer(input: String): Boolean {
+        return try {
+            val next = normalizeServer(input, allowLocalHttp = true)
+            loadJob?.cancel(); store.clear(); store.server = next; server = next; token = null
+            state = AppState(
+                availableUpdate = state.availableUpdate,
+                showUpdateDialog = state.showUpdateDialog,
+                downloadedApkPath = state.downloadedApkPath,
+                notice = "已切换至服务地址",
+            )
+            loadCaptcha()
+            checkAppUpdate(manual = false)
+            true
+        } catch (e: IllegalArgumentException) {
+            state = state.copy(error = e.message)
+            false
+        }
+    }
+
+    /**
+     * 自动或手动检测最新版本：
+     * 优先级 1：当前连接的自建服务器 GET /api/app/version；
+     * 优先级 2：若自建服务器未配置或请求失败，则回退检测 GitHub Releases API。
+     */
+    fun checkAppUpdate(manual: Boolean = false) {
+        if (state.checkingUpdate) return
+        updateCheckJob?.cancel()
+        state = state.copy(checkingUpdate = true, updateError = null)
+        val currentServer = server
+        val githubRepo = BuildConfig.GITHUB_REPO
+        updateCheckJob = viewModelScope.launch {
+            try {
+                val release = withContext(Dispatchers.IO) {
+                    val fromServer = if (currentServer.isNotBlank()) {
+                        runCatching { GradeApi(currentServer).latestAppRelease() }.getOrNull()
+                    } else null
+                    fromServer ?: AppUpdater.fetchGithubRelease(githubRepo)
+                }
+                if (release == null) {
+                    state = state.copy(
+                        checkingUpdate = false,
+                        notice = if (manual) "暂时无法检测新版本，请检查网络后重试" else state.notice,
+                    )
+                    return@launch
+                }
+                val newer = release.isNewerThan(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
+                if (newer) {
+                    val force = release.requiresForceUpdate(BuildConfig.VERSION_CODE)
+                    val ignored = !manual && !force && store.ignoredUpdateVersionCode == release.versionCode
+                    state = state.copy(
+                        checkingUpdate = false,
+                        availableUpdate = release,
+                        showUpdateDialog = !ignored,
+                        downloadedApkPath = state.downloadedApkPath?.takeIf {
+                            state.availableUpdate?.versionCode == release.versionCode && File(it).isFile
+                        },
+                        updateError = null,
+                    )
+                } else {
+                    state = state.copy(
+                        checkingUpdate = false,
+                        availableUpdate = null,
+                        showUpdateDialog = false,
+                        notice = if (manual) "当前已是最新版本 v${BuildConfig.VERSION_NAME}" else state.notice,
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                state = state.copy(
+                    checkingUpdate = false,
+                    notice = if (manual) "暂时无法检测新版本，请检查网络后重试" else state.notice,
+                )
+            }
+        }
+    }
+
+    fun dismissUpdateDialog(ignoreThisVersion: Boolean = false) {
+        val release = state.availableUpdate
+        if (release != null && release.requiresForceUpdate(BuildConfig.VERSION_CODE)) return
+        if (ignoreThisVersion && release != null) {
+            store.ignoredUpdateVersionCode = release.versionCode
+        }
+        state = state.copy(showUpdateDialog = false, updateError = null)
+    }
+
+    fun downloadAndInstallUpdate() {
+        val release = state.availableUpdate ?: return
+        if (state.downloadProgress != null) return
+
+        val readyPath = state.downloadedApkPath
+        if (readyPath != null && File(readyPath).isFile) {
+            try {
+                val launched = AppUpdater.launchInstaller(appContext, File(readyPath))
+                if (!launched) {
+                    state = state.copy(notice = "请先开启「允许安装应用」授权，完成后返回再点一次立即安装")
+                }
+            } catch (e: Exception) {
+                state = state.copy(updateError = e.message ?: "无法调起系统安装器，请前往下载页获取")
+            }
+            return
+        }
+
+        downloadJob?.cancel()
+        val primaryUrl = release.resolvedDownloadUrl(server)
+        val fallbackUrl = release.resolvedFallbackDownloadUrl()
+        state = state.copy(downloadProgress = 0.02f, downloadStatus = "正在准备下载…", updateError = null)
+        downloadJob = viewModelScope.launch {
+            try {
+                val apkFile = withContext(Dispatchers.IO) {
+                    AppUpdater.downloadApkWithFallback(
+                        context = appContext,
+                        primaryUrl = primaryUrl,
+                        fallbackUrl = fallbackUrl,
+                        fileName = release.fileName,
+                        expectedSha256 = release.sha256,
+                        onStatus = { statusText ->
+                            viewModelScope.launch(Dispatchers.Main.immediate) {
+                                state = state.copy(downloadStatus = statusText)
+                            }
+                        },
+                        onProgress = { progress ->
+                            viewModelScope.launch(Dispatchers.Main.immediate) {
+                                state = state.copy(downloadProgress = progress)
+                            }
+                        },
+                    )
+                }
+                state = state.copy(
+                    downloadProgress = null,
+                    downloadStatus = null,
+                    downloadedApkPath = apkFile.absolutePath,
+                    updateError = null,
+                )
+                val launched = AppUpdater.launchInstaller(appContext, apkFile)
+                if (!launched) {
+                    state = state.copy(notice = "安装包已就绪，请授权安装权限后点击「立即安装」")
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                state = state.copy(
+                    downloadProgress = null,
+                    downloadStatus = null,
+                    updateError = e.message ?: "下载失败，可点击下方按钮通过浏览器下载",
+                )
+            }
+        }
+    }
+
+    fun reopenGuide(mode: GuideMode = GuideMode.FRESH_INSTALL) {
+        state = state.copy(activeGuide = mode)
+    }
+
+    fun dismissGuide() {
+        store.lastSeenGuideVersionCode = BuildConfig.VERSION_CODE
+        pendingGuide = null
+        state = state.copy(activeGuide = null)
+    }
+
+    fun loadCaptcha() {
+        if (server.isBlank()) {
+            state = state.copy(captchaReady = false, loading = false, captchaKey = null)
+            return
+        }
+        loadJob?.cancel()
+        state = state.copy(captchaReady = false, loading = true, error = null, captchaGeneration = state.captchaGeneration + 1)
+        loadJob = viewModelScope.launch {
+            try {
+                val config = withContext(Dispatchers.IO) { GradeApi(server).request("/api/captcha-config") }
+                state = state.copy(loading = false, captchaReady = true, captchaKey = if (config.optBoolean("enabled")) config.getString("siteKey") else null)
+            } catch (e: Exception) { fail(e) }
+        }
+    }
+
+    fun login(username: String, password: String, captcha: String) {
+        if (server.isBlank()) { state = state.copy(error = "请先点击上方设置您的服务器地址"); return }
+        if (username.isBlank() || password.isBlank()) { state = state.copy(error = "请填写账号和密码"); return }
+        if (!state.captchaReady) { state = state.copy(error = "请先连接服务并加载登录验证"); return }
+        if (state.captchaKey != null && captcha.isBlank()) { state = state.copy(error = "请先完成人机验证"); return }
+        loadJob?.cancel(); state = state.copy(loading = true, error = null)
+        loadJob = viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { GradeApi(server).login(username, password, captcha) }
+                token = result.getString("token"); store.saveToken(token!!)
+                val user = parseUser(result.getJSONObject("user"))
+                state = AppState(
+                    user = user,
+                    loading = !user.mustChangePassword,
+                    availableUpdate = state.availableUpdate,
+                    showUpdateDialog = state.showUpdateDialog,
+                    downloadedApkPath = state.downloadedApkPath,
+                )
+                if (!user.mustChangePassword) loadData()
+            } catch (e: Exception) { fail(e); state = state.copy(captchaGeneration = state.captchaGeneration + 1) }
+        }
+    }
+
+    fun refresh() {
+        if (server.isBlank()) { state = state.copy(loading = false); return }
+        if (token == null) { loadCaptcha(); return }
+        loadJob?.cancel(); state = state.copy(loading = true, error = null)
+        loadJob = viewModelScope.launch { try { loadData() } catch (e: Exception) { fail(e) } }
+    }
+
+    private fun accountKey(user: User?): String = "${server}-${user?.id ?: 0}"
+
+    fun equipAchievement(achievementId: String?) {
+        val key = accountKey(state.user)
+        store.setEquippedAchievement(key, achievementId)
+        val resolved = state.myAchievements?.resolveEquipped(achievementId)
+        state = state.copy(
+            equippedAchievementId = achievementId,
+            notice = if (achievementId == null) "已切换为自动佩戴最高价值成就" else resolved?.let { "已佩戴「${it.name}」" },
+        )
+    }
+
+    fun loadStudentAchievements(studentId: Int) {
+        if (state.studentArchives.containsKey(studentId)) return
+        val currentToken = token ?: return
+        if (server.isBlank()) return
+        viewModelScope.launch {
+            try {
+                val archive = withContext(Dispatchers.IO) { GradeApi(server).studentAchievements(currentToken, studentId) }
+                if (archive != null) {
+                    state = state.copy(studentArchives = state.studentArchives + (studentId to archive))
+                }
+            } catch (_: Exception) { /* 单个学生成就拉取失败不阻断成绩浏览 */ }
+        }
+    }
+
+    private suspend fun loadData() {
+        val currentToken = token ?: return
+        val api = GradeApi(server)
+        val me = withContext(Dispatchers.IO) { api.request("/api/auth/me", currentToken) }
+        val user = me.optJSONObject("user")?.let(::parseUser) ?: throw ApiException(401, "请重新登录")
+        if (user.mustChangePassword) { state = state.copy(user = user, loading = false, data = null); return }
+        val bootstrap = withContext(Dispatchers.IO) { api.request("/api/bootstrap", currentToken) }
+        val classes = parseClasses(bootstrap.optJSONArray("classes") ?: JSONArray())
+        val selected = state.classId?.takeIf { id -> classes.any { it.id == id } } ?: classes.firstOrNull()?.id
+        val data = withContext(Dispatchers.IO) { api.dataset(currentToken, selected) }
+        val myAch = if (!data.user.isTeacher) {
+            try { withContext(Dispatchers.IO) { api.myAchievements(currentToken) } } catch (_: Exception) { null }
+        } else null
+        val clsAch = if (data.user.isTeacher && selected != null) {
+            try { withContext(Dispatchers.IO) { api.classAchievements(currentToken, selected) } } catch (_: Exception) { null }
+        } else null
+        val savedEquip = store.equippedAchievement(accountKey(data.user))
+        state = state.copy(
+            user = data.user, data = data, classes = classes, classId = selected,
+            examId = state.examId?.takeIf { id -> data.exams.any { it.id == id } } ?: data.exams.lastOrNull()?.id,
+            studentId = state.studentId?.takeIf { id -> data.students.any { it.id == id } },
+            myAchievements = myAch,
+            classAchievements = clsAch,
+            studentArchives = emptyMap(),
+            equippedAchievementId = savedEquip,
+            activeGuide = state.activeGuide ?: pendingGuide,
+            loading = false, error = null,
+        )
+    }
+
+    fun selectClass(id: Int) {
+        if (id == state.classId) return
+        state = state.copy(classId = id, examId = null, studentId = null, data = null)
+        refresh()
+    }
+
+    fun selectExam(id: Int) {
+        val nextExam = state.data?.exams?.find { it.id == id }
+        val nextGroup = if (nextExam != null && nextExam.hasGroup(state.scoreGroup)) state.scoreGroup else "total"
+        state = state.copy(examId = id, scoreGroup = nextGroup)
+    }
+
+    fun selectScoreGroup(group: String) {
+        val exam = state.data?.exams?.find { it.id == state.examId }
+        val resolved = if (exam == null || exam.hasGroup(group)) group else "total"
+        state = state.copy(scoreGroup = resolved)
+    }
+
+    fun selectStudent(id: Int?) { state = state.copy(studentId = id) }
+
+    fun logout() {
+        loadJob?.cancel()
+        val previousToken = token; val previousServer = server
+        token = null; store.clear()
+        state = AppState(
+            availableUpdate = state.availableUpdate,
+            showUpdateDialog = state.showUpdateDialog,
+            downloadedApkPath = state.downloadedApkPath,
+        )
+        if (previousToken != null && previousServer.isNotBlank()) viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { GradeApi(previousServer).request("/api/auth/logout", previousToken, JSONObject()) } } catch (_: IOException) { /* 本机会话已清除，离线退出不会保留凭据。 */ }
+        }
+        if (server.isNotBlank()) loadCaptcha()
+    }
+
+    fun changePassword(old: String, new: String, confirm: String, onSuccess: () -> Unit) {
+        if (new.length < 6 || new != confirm || old == new) { state = state.copy(error = "新密码至少 6 位，与原密码不同，且两次输入一致"); return }
+        state = state.copy(loading = true, error = null)
+        loadJob = viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { GradeApi(server).request("/api/auth/change-password", token, JSONObject().put("oldPassword", old).put("newPassword", new)) }
+                loadData(); state = state.copy(notice = "密码已更新"); onSuccess()
+            } catch (e: Exception) { fail(e) }
+        }
+    }
+
+    fun saveScores(exam: Exam, student: Student, values: Map<String, String>, onSuccess: () -> Unit) {
+        if (state.user?.isTeacher != true || state.loading) return
+        val subs = JSONObject()
+        for (subject in exam.subjects) {
+            val text = values[subject.key].orEmpty().trim()
+            val value = text.takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+            if (text.isNotEmpty() && (value == null || !value.isFinite() || value < 0 || value > subject.full)) {
+                state = state.copy(error = "${subject.name}请输入 0–${displayNumber(subject.full)} 之间的成绩"); return
+            }
+            subs.put(subject.key, value ?: JSONObject.NULL)
+        }
+        state = state.copy(loading = true, error = null)
+        loadJob = viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { GradeApi(server).request("/api/exams/${exam.id}/scores", token,
+                    JSONObject().put("rows", JSONArray().put(JSONObject().put("student_id", student.id).put("subs", subs)))) }
+                loadData(); state = state.copy(notice = "${student.name}的成绩已保存"); onSuccess()
+            } catch (e: Exception) { fail(e) }
+        }
+    }
+}
