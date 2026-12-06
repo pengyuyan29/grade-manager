@@ -146,7 +146,16 @@ if (Test-Path -LiteralPath $siteJsPath) {
     Write-Utf8 $siteJsPath $siteJs
 }
 
-# 6. 同步 README.md 中示例安装包文件名
+# 6. 同步网页主程序 work/public/js/app.js 中的客户端下载入口版本号
+$webAppJsPath = Join-Path $root 'work/public/js/app.js'
+if (Test-Path -LiteralPath $webAppJsPath) {
+    $webAppJs = Read-Utf8 $webAppJsPath
+    $webAppJs = [regex]::Replace($webAppJs, '(<small>)v[0-9]+\.[0-9]+\.[0-9]+( · 手机/平板自适应 · 自动检测更新</small>)', "`${1}v$versionName`${2}")
+    $webAppJs = [regex]::Replace($webAppJs, '(<small>)v[0-9]+\.[0-9]+\.[0-9]+( 展示与安装</small>)', "`${1}v$versionName`${2}")
+    Write-Utf8 $webAppJsPath $webAppJs
+}
+
+# 7. 同步 README.md 中示例安装包文件名
 $readmePath = Join-Path $root 'README.md'
 if (Test-Path -LiteralPath $readmePath) {
     $readme = Read-Utf8 $readmePath

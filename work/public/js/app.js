@@ -353,7 +353,7 @@ function renderAuth(app) {
   <div class="auth-wrap login-page">
     <div class="auth-card login-card">
       <aside class="auth-aside">
-        <div class="aa-brand" aria-hidden="true"><span>${icon('leaf')}</span></div>
+        <div class="aa-brand" aria-hidden="true"><img class="brand-app-icon" src="favicon.svg" alt="" width="38" height="38"></div>
         <div class="aa-story">
           <h1>成绩管理系统</h1>
           <ul class="aa-foot"><li>成绩记录</li><li>学情分析</li><li>成长回顾</li></ul>
@@ -377,7 +377,7 @@ function renderAuth(app) {
           ${S.authNotice ? `<p class="auth-notice" role="status">${esc(S.authNotice)}</p>` : ''}
           <a class="auth-app-banner" href="app.html">
             <span class="auth-app-icon" aria-hidden="true">${icon('smartphone')}</span>
-            <span class="auth-app-copy"><b>下载成绩册 Android 客户端</b><small>v1.1.0 · 手机/平板自适应 · 自动检测更新</small></span>
+            <span class="auth-app-copy"><b>下载成绩册 Android 客户端</b><small>v1.2.2 · 手机/平板自适应 · 自动检测更新</small></span>
             <span class="auth-app-go" aria-hidden="true">${icon('arrow')}</span>
           </a>
         </div>
@@ -596,16 +596,16 @@ function shellHtml(view, inner) {
   return `<div class="shell app" data-view="${view}">
     <a class="skip-link" href="#mainContent">跳至页面内容</a>
     <aside class="app-sidebar">
-      <a href="${homeLink}" class="app-brand"><span class="app-logo">${icon('leaf')}</span><span><b>成绩管理系统</b><small>${esc((cls && cls.school) || rootLabel)}</small></span></a>
+      <a href="${homeLink}" class="app-brand"><span class="app-logo"><img src="favicon.svg" alt="" width="32" height="32"></span><span><b>成绩管理系统</b><small>${esc((cls && cls.school) || rootLabel)}</small></span></a>
       <nav class="app-nav" aria-label="主要功能">${groups.map(g => `<div class="app-nav-group"><span class="app-nav-label">${g}</span>${items.filter(x => navGroup(x.key) === g).map(navLink).join('')}</div>`).join('')}</nav>
       <a class="app-sidebar-download" href="app.html" target="_blank" rel="noopener">
         <span class="app-dl-icon" aria-hidden="true">${icon('smartphone')}</span>
-        <span class="app-dl-copy"><b>下载 Android App</b><small>v1.1.0 展示与安装</small></span>
+        <span class="app-dl-copy"><b>下载 Android App</b><small>v1.2.2 展示与安装</small></span>
       </a>
     </aside>
     <div class="app-main">
       <header class="app-topbar">
-        <a class="app-logo app-topbar-logo" href="${homeLink}" aria-label="成绩管理系统首页">${icon('leaf')}</a>
+        <a class="app-logo app-topbar-logo" href="${homeLink}" aria-label="成绩管理系统首页"><img src="favicon.svg" alt="" width="32" height="32"></a>
         <div class="app-crumbs"><span class="app-crumb-root">${rootLabel}</span>${classSwitch ? `<span class="app-crumb-sep" aria-hidden="true">/</span>${classSwitch}` : ''}<span class="app-crumb-sep" aria-hidden="true">/</span>${redesigned ? `<span class="app-crumb-current" aria-current="page">${pageName}</span>` : `<h2 class="app-crumb-current">${pageName}</h2>`}</div>
         <div class="app-user"><span class="app-avatar" aria-hidden="true">${avatar(avatarKey)}</span><span class="app-user-name"><b>${esc(S.user.name || S.user.username)}</b><small>${roleName(S.user.role)}</small></span><button class="ui-btn ui-btn-ghost ui-btn-icon" id="logoutBtn" aria-label="退出登录" title="退出登录">${icon('logout')}</button></div>
       </header>

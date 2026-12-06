@@ -42,9 +42,19 @@ try {
     $delivery = Join-Path $gradeRoot 'dist/android'
     New-Item -ItemType Directory -Force $delivery | Out-Null
     $suffix = if ($Variant -eq 'Debug') {'-debug'} else {''}
-    $target = Join-Path $delivery "resume-studio-pad-1.0.0$suffix.apk"
+    $info = Get-Content -Raw -Encoding utf8 'release.json' | ConvertFrom-Json
+    $fileName = "resume-studio-pad-$($info.versionName)$suffix.apk"
+    $target = Join-Path $delivery $fileName
     Copy-Item -LiteralPath $apk.FullName -Destination $target -Force
-    Get-FileHash -LiteralPath $target
+    $hash = Get-FileHash -LiteralPath $target
+    if ($Variant -eq 'Release') {
+        $manifest = [ordered]@{
+            versionCode = $info.versionCode; versionName = $info.versionName; notes = $info.notes
+            file = $fileName; sha256 = $hash.Hash.ToLowerInvariant(); size = (Get-Item $target).Length
+        }
+        [IO.File]::WriteAllText((Join-Path $delivery 'resume-latest.json'), ($manifest | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
+    }
+    $hash
 } finally {
     Pop-Location
     Remove-Item Env:RESUME_STORE_PASSWORD -ErrorAction SilentlyContinue

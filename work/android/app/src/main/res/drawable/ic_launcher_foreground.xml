@@ -1,83 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 底层柔和悬空投影 -->
+    <!-- 瑞士 2:3:4 比例极简三阶跃升柱（居中于 108dp 安全区内：32..76） -->
     <path
-        android:fillColor="#44070D1A"
-        android:pathData="M34,34C34,30.7 36.7,28 40,28H72C75.3,28 78,30.7 78,34V77C78,80.3 75.3,83 72,83H40C36.7,83 34,80.3 34,77Z" />
-
-    <!-- 后层玻璃书页（轻微错位呈现多页厚度与透视） -->
+        android:fillColor="#6EFFFFFF"
+        android:pathData="M37.5,54A5.5,5.5 0 0,1 43,59.5V70.5A5.5,5.5 0 0,1 32,70.5V59.5A5.5,5.5 0 0,1 37.5,54Z" />
     <path
-        android:fillColor="#42FFFFFF"
-        android:pathData="M37,25H71C74.8,25 78,28.2 78,32V73C78,76.8 74.8,80 71,80H37C33.2,80 30,76.8 30,73V32C30,28.2 33.2,25 37,25Z" />
-
-    <!-- 主层高透晶体卡片（微白渐变 + 顶边菲涅尔亮边） -->
-    <path android:pathData="M35,28H69C72.9,28 76,31.1 76,35V75C76,78.9 72.9,82 69,82H35C31.1,82 28,78.9 28,75V35C28,31.1 31.1,28 35,28Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="30"
-                android:startY="28"
-                android:endX="74"
-                android:endY="82"
-                android:type="linear">
-                <item android:color="#FCFFFFFF" android:offset="0.0" />
-                <item android:color="#F0EDF3FA" android:offset="0.65" />
-                <item android:color="#E6DFE8F5" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- 卡片边缘高光描边 -->
+        android:fillColor="#BAFFFFFF"
+        android:pathData="M54,43A5.5,5.5 0 0,1 59.5,48.5V70.5A5.5,5.5 0 0,1 48.5,70.5V48.5A5.5,5.5 0 0,1 54,43Z" />
     <path
-        android:pathData="M35,28.6H69C72.5,28.6 75.4,31.5 75.4,35V75C75.4,78.5 72.5,81.4 69,81.4H35C31.5,81.4 28.6,78.5 28.6,75V35C28.6,31.5 31.5,28.6 35,28.6Z"
-        android:strokeWidth="1.1"
-        android:strokeColor="#CCFFFFFF" />
-
-    <!-- 左侧精致装订书脊细线 -->
-    <path
-        android:fillColor="#262D5B94"
-        android:pathData="M34.5,33.5H36.2V76.5H34.5Z" />
-
-    <!-- 顶部标题占位线条（极简瑞士网格） -->
-    <path
-        android:fillColor="#D92D5B94"
-        android:pathData="M41.5,36.5H59.5C60.6,36.5 61.5,37.4 61.5,38.5C61.5,39.6 60.6,40.5 59.5,40.5H41.5C40.4,40.5 39.5,39.6 39.5,38.5C39.5,37.4 40.4,36.5 41.5,36.5Z" />
-    <path
-        android:fillColor="#382D5B94"
-        android:pathData="M41.5,43.5H51.5C52.3,43.5 53,44.2 53,45C53,45.8 52.3,46.5 51.5,46.5H41.5C40.7,46.5 40,45.8 40,45C40,44.2 40.7,43.5 41.5,43.5Z" />
-
-    <!-- 三根柔彩渐升成绩柱（呼应 App 九科柔彩进度条） -->
-    <path
-        android:fillColor="#6FA3FA"
-        android:pathData="M42.5,61H46.5C47.6,61 48.5,61.9 48.5,63V73.5H40.5V63C40.5,61.9 41.4,61 42.5,61Z" />
-    <path
-        android:fillColor="#5AD8A6"
-        android:pathData="M52,55H56C57.1,55 58,55.9 58,57V73.5H50V57C50,55.9 50.9,55 52,55Z" />
-    <path android:pathData="M61.5,48.5H65.5C66.6,48.5 67.5,49.4 67.5,50.5V73.5H59.5V50.5C59.5,49.4 60.4,48.5 61.5,48.5Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="63.5"
-                android:startY="48.5"
-                android:endX="63.5"
-                android:endY="73.5"
-                android:type="linear">
-                <item android:color="#3C73B8" android:offset="0.0" />
-                <item android:color="#2D5B94" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- 上扬星轨折线与闪耀星标（象征每一次进步与成就） -->
-    <path
-        android:pathData="M43.5,55.5L54,49.5L65.5,38.5"
-        android:strokeWidth="2.3"
-        android:strokeColor="#2D5B94"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <!-- 右上角璀璨四角微星 -->
-    <path
-        android:fillColor="#F5A623"
-        android:pathData="M67.5,33.2L68.9,36.6L72.3,38L68.9,39.4L67.5,42.8L66.1,39.4L62.7,38L66.1,36.6Z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M70.5,32A5.5,5.5 0 0,1 76,37.5V70.5A5.5,5.5 0 0,1 65,70.5V37.5A5.5,5.5 0 0,1 70.5,32Z" />
 </vector>

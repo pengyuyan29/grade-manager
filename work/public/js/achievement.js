@@ -1,101 +1,100 @@
 import {icon} from './icons.js';
 /**
- * 成就展示层：「素光微雕」极简双端统一矢量徽章、柔和丝光特效、徽章墙、等级卡、获得时间线。
+ * 成就展示层：「星辉纹章」双端统一矢量徽章、动态特效、徽章墙、等级卡、获得时间线。
  * 定义与求值在服务端（lib/achievement.js），前端只负责渲染。
  */
 import { esc } from './util.js';
 
-/* ------------------------------ 素光微雕极简纹章系统 ------------------------------ */
+/* ------------------------------ 星辉纹章矢量系统 ------------------------------ */
 
 const CREST_PALETTE = {
   common: {
-    grad: ['#F6F7F9', '#E7EBF0'],
-    border: '#CFD6E0', inner: 'rgba(255,255,255,0.72)', icon: '#475569', subBg: '#FFFFFF',
+    grad: ['#8E9BAE', '#6D7B8F', '#4E5B6E'],
+    rim: '#E2E8F0', glow: '#64748B', icon: '#FFFFFF', subBg: '#334155', subFg: '#F8FAFC',
   },
   rare: {
-    grad: ['#F0F6FE', '#DAEAFB'],
-    border: '#9EC2EA', inner: 'rgba(255,255,255,0.74)', icon: '#2D5B94', subBg: '#FFFFFF',
+    grad: ['#38BDF8', '#0EA5E9', '#1D4ED8'],
+    rim: '#BAE6FD', glow: '#0EA5E9', icon: '#FFFFFF', subBg: '#0C4A6E', subFg: '#E0F2FE',
   },
   epic: {
-    grad: ['#F5F2FF', '#E4DDFD'],
-    border: '#B5A7EE', inner: 'rgba(255,255,255,0.74)', icon: '#5442AE', subBg: '#FFFFFF',
+    grad: ['#C084FC', '#8B5CF6', '#4F46E5'],
+    rim: '#E9D5FF', glow: '#8B5CF6', icon: '#FFFFFF', subBg: '#3B0764', subFg: '#F3E8FF',
   },
   legend: {
-    grad: ['#FFF9EA', '#F6E3B4'],
-    border: '#DBB259', inner: 'rgba(255,255,255,0.72)', icon: '#825409', subBg: '#FFFDF7',
+    grad: ['#FFE066', '#F59E0B', '#B45309'],
+    rim: '#FEF3C7', glow: '#F59E0B', icon: '#FFFBEB', subBg: '#78350F', subFg: '#FEF3C7',
   },
   mythic: {
-    grad: ['#282530', '#191720'],
-    border: '#E2BC6B', inner: 'rgba(229,191,110,0.34)', icon: '#F6D98E', subBg: '#2B2735',
+    grad: ['#FF2E5B', '#FF6B2B', '#FFB700'],
+    rim: '#FEF08A', glow: '#FF2E5B', icon: '#FFFFFF', subBg: '#881337', subFg: '#FEF9C3',
   },
 };
 
-// SF Symbols 风格 24×24 统一 1.75px 极简均宽单线图腾
 const GLYPHS = {
   // A. 学业里程碑
-  first_exam: '<path d="M6.5 19.5V4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.5 5.5L18 9L6.5 13Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
-  full_attend: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-  rank3: '<path d="M4 19H20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><rect x="4.8" y="14" width="4.2" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><rect x="9.9" y="10" width="4.2" height="9" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><rect x="15" y="12.2" width="4.2" height="6.8" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="17.1" cy="8.8" r="1.2" fill="currentColor"/>',
-  rank2: '<path d="M7.5 5.5H16.5V10.2C16.5 13.2 14.5 15 12 15C9.5 15 7.5 13.2 7.5 10.2V5.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 15V18.8M8.8 18.8H15.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>',
-  rank1: '<path d="M4.2 16.5L5.6 8.2L9.6 11.6L12 5.8L14.4 11.6L18.4 8.2L19.8 16.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M5.2 19.2H18.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  g300: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><path d="M12 7.8L13.1 10.6L16 10.8L13.8 12.6L14.5 15.4L12 13.9L9.5 15.4L10.2 12.6L8 10.8L10.9 10.6Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>',
-  g100: '<path d="M6.6 14.8V9.2L5.3 10.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.4" y="9.2" width="3.6" height="5.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.65"/><rect x="14.8" y="9.2" width="3.6" height="5.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.65"/>',
-  g50: '<path d="M12 4L19.5 12L12 20L4.5 12Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 8.2L15.6 12L12 15.8L8.4 12Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52" stroke-linejoin="round"/>',
-  g10: '<path d="M10.4 12.6H13.6L12.9 19.2H11.1Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M8.6 12.5H15.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M12 4.2C15 6.8 15.2 9.8 12 11.4C8.8 9.8 9 6.8 12 4.2Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>',
-  g1: '<path d="M12 3.2V5.2M5.8 5.8L7.2 7.2M18.2 5.8L16.8 7.2" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52" stroke-linecap="round"/><path d="M5.5 17.2L6.8 9.8L10 12.6L12 7.6L14 12.6L17.2 9.8L18.5 17.2Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M6.4 19.6H17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-  perfect: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.4 12.2L10.9 14.7L15.8 9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  first_exam: '<path d="M6 20V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 5.2L18.5 8.8L6 13.4Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="4" r="1.4" fill="currentColor"/><path d="M12.1 8.8L13.1 9.8L14.9 7.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  full_attend: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><path d="M6 7.3L7.2 8.5L9.2 6.2M15.5 7.3L16.7 8.5L18.7 6.2M6 16.8L7.2 18L9.2 15.7M15.5 16.8L16.7 18L18.7 15.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  rank3: '<path d="M4 19.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.5" y="14" width="4.5" height="5.5" rx="1" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6"/><rect x="9.75" y="10.5" width="4.5" height="9" rx="1" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.6"/><rect x="15" y="12.5" width="4.5" height="7" rx="1" fill="currentColor" fill-opacity="0.7" stroke="currentColor" stroke-width="1.6"/><path d="M17.25 6.2L17.9 7.8L19.5 8.1L18.2 9.2L18.6 10.8L17.25 9.9L15.9 10.8L16.3 9.2L15 8.1L16.6 7.8Z" fill="currentColor"/>',
+  rank2: '<path d="M7.5 6H16.5V10.5C16.5 13 14.5 15 12 15C9.5 15 7.5 13 7.5 10.5V6Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 7.5H5C5 10.2 6.1 11.4 7.5 11.6M16.5 7.5H19C19 10.2 17.9 11.4 16.5 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 15V18.5M8.8 18.8H15.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="9.8" r="1.6" fill="currentColor"/>',
+  rank1: '<path d="M3.8 16.5L5.2 7.8L9.6 11.4L12 5.2L14.4 11.4L18.8 7.8L20.2 16.5Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.8 19.2H19.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.4" r="1.3" fill="currentColor"/><circle cx="12" cy="13.5" r="1.4" fill="currentColor"/>',
+  g300: '<circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M12 7.2L13.5 10.3L16.9 10.8L14.4 13.2L15 16.6L12 15L9 16.6L9.6 13.2L7.1 10.8L10.5 10.3Z" fill="currentColor" fill-opacity="0.88"/>',
+  g100: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/><path d="M7.2 14.5V9.5L5.8 10.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.6" y="9.5" width="3.2" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/><rect x="14.7" y="9.5" width="3.2" height="5" rx="1.6" stroke="currentColor" stroke-width="1.6"/>',
+  g50: '<path d="M12 3.5L20 12L12 20.5L4 12Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.2L16.5 12L12 16.8L7.5 12Z" fill="currentColor" fill-opacity="0.62"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+  g10: '<path d="M10.2 12.2H13.8L13 19.5H11Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3.8C14.6 6.2 15.6 8.2 14.6 10.2C14 11.3 13 11.8 12 11.8C10.4 11.8 9.2 10.5 9.2 8.9C9.2 7.2 10.6 5.6 12 3.8Z" fill="currentColor" fill-opacity="0.9"/>',
+  g1: '<path d="M12 2.8V5.2M5.2 5.4L6.8 7M18.8 5.4L17.2 7M3.2 11H5.2M18.8 11H20.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 17.5L6.8 9.6L10 12.5L12 7.4L14 12.5L17.2 9.6L18.5 17.5Z" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.2 20H17.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="14.2" r="1.5" fill="currentColor"/>',
+  perfect: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><path d="M12 5.2L13.7 9.6L18.4 10L14.8 13.1L15.9 17.8L12 15.3L8.1 17.8L9.2 13.1L5.6 10L10.3 9.6Z" fill="currentColor"/>',
 
-  // B. 九大学科专精（极简符号）
-  subj_yw: '<rect x="5.5" y="4.8" width="11" height="14.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M8.3 8.8H13.2M8.3 12H12" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52" stroke-linecap="round"/><path d="M19.2 7.2L13.8 16.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>',
-  subj_sx: '<path d="M5.4 8Q12 6.4 18.8 7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9.5 7.6L8.4 17.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M15 7.6V15.4Q15.3 17.8 18.5 16.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
-  subj_yy: '<circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="12" rx="3.6" ry="7.6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><path d="M4.6 12H19.4" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/>',
-  subj_wl: '<ellipse cx="12" cy="12" rx="8.2" ry="3.4" transform="rotate(30 12 12)" fill="none" stroke="currentColor" stroke-width="1.55"/><ellipse cx="12" cy="12" rx="8.2" ry="3.4" transform="rotate(-30 12 12)" fill="none" stroke="currentColor" stroke-width="1.55"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/>',
-  subj_hx: '<path d="M9.4 4.5H14.6M10.5 4.5V9.4L5.8 17.6L6.6 19H17.4L18.2 17.6L13.5 9.4V4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14.6H16" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52" stroke-linecap="round"/>',
-  subj_sw: '<path d="M7.8 4.6C7.8 8.6 16.2 9.4 16.2 12C16.2 14.6 7.8 15.4 7.8 19.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M16.2 4.6C16.2 8.6 7.8 9.4 7.8 12C7.8 14.6 16.2 15.4 16.2 19.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M9.2 7H14.8M9.2 17H14.8" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.52" stroke-linecap="round"/>',
-  subj_zz: '<path d="M12 4.8V19M7.8 19H16.2M5.6 8.2H18.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M6.8 8.2L4.8 13H8.8Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><path d="M17.2 8.2L15.2 13H19.2Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>',
-  subj_ls: '<path d="M7 4.8H17M7 19.2H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 5H15.8V7.8L12.4 12L15.8 16.2V19H8.2V16.2L11.6 12L8.2 7.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
-  subj_dl: '<circle cx="12" cy="12" r="7.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.4 8.6L13.1 13.1L8.6 15.4L10.9 10.9Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>',
-  five_strong: '<polygon points="12,4.2 19.4,9.6 16.6,18.3 7.4,18.3 4.6,9.6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+  // B. 九大学科专属图腾
+  subj_yw: '<path d="M5.5 6.5C5.5 5.4 6.4 4.5 7.5 4.5H15.5C16.6 4.5 17.5 5.4 17.5 6.5V17.5C17.5 18.6 16.6 19.5 15.5 19.5H7.5C6.4 19.5 5.5 18.6 5.5 17.5V6.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8.5H13.5M8.5 12H12.2M8.5 15.5H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19.8 6.2L14.2 15.4L13.2 18.2L16 17L21 7.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>',
+  subj_sx: '<path d="M5.5 7.8C7.5 6.4 15.5 6.4 18.8 7.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M9.4 7.4L8.4 17.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.2 7.4V15.5C15.2 17 16.1 17.8 17.5 17.6C18.3 17.5 18.8 17 19.2 16.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="12.3" cy="12.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>',
+  subj_yy: '<circle cx="11.5" cy="12" r="7.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.75"/><ellipse cx="11.5" cy="12" rx="3.4" ry="7.2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M4.6 10H18.4M4.6 14H18.4" stroke="currentColor" stroke-width="1.4"/><path d="M17.2 5.2L20.4 4L19.4 7.2Z" fill="currentColor"/>',
+  subj_wl: '<ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(30 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(-30 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" transform="rotate(90 12 12)" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.72"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
+  subj_hx: '<path d="M9.5 4.2H14.5M10.4 4.2V9.2L5.6 17.2C5.1 18.1 5.7 19.2 6.8 19.2H17.2C18.3 19.2 18.9 18.1 18.4 17.2L13.6 9.2V4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 14.5H16.4L17.9 17.3C18.2 17.9 17.8 18.6 17.1 18.6H6.9C6.2 18.6 5.8 17.9 6.1 17.3Z" fill="currentColor" fill-opacity="0.45"/><circle cx="11" cy="12.2" r="1.1" fill="currentColor"/><circle cx="13.6" cy="10.4" r="0.9" fill="currentColor"/>',
+  subj_sw: '<path d="M7.5 4.2C7.5 8.2 16.5 9.2 16.5 12C16.5 14.8 7.5 15.8 7.5 19.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M16.5 4.2C16.5 8.2 7.5 9.2 7.5 12C7.5 14.8 16.5 15.8 16.5 19.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.8 6.4H15.2M9.8 9.2H14.2M9.8 14.8H14.2M8.8 17.6H15.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.82"/>',
+  subj_zz: '<path d="M12 4.5V19M7.5 19.2H16.5M5.5 8H18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 8L4.5 13.2H9.1Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M17.2 8L14.9 13.2H19.5Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="1.4" fill="currentColor"/>',
+  subj_ls: '<path d="M6.5 4.5H17.5M6.5 19.5H17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4.8V7.4C8 9.8 12 11.4 12 12C12 12.6 8 14.2 8 16.6V19.2H16V16.6C16 14.2 12 12.6 12 12C12 11.4 16 9.8 16 7.4V4.8Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.6 17.5H14.4L12 15.2Z" fill="currentColor"/>',
+  subj_dl: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8"/><path d="M12 4V5.8M12 18.2V20M4 12H5.8M18.2 12H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.8 8.2L13.3 13.3L8.2 15.8L10.7 10.7Z" fill="currentColor" fill-opacity="0.88" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.1" fill="#fff"/>',
+  five_strong: '<polygon points="12,3.6 19.8,9.3 16.8,18.5 7.2,18.5 4.2,9.3" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M12 3.6L16.8 18.5L4.2 9.3H19.8L7.2 18.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="3.6" r="1.4" fill="currentColor"/><circle cx="19.8" cy="9.3" r="1.4" fill="currentColor"/><circle cx="16.8" cy="18.5" r="1.4" fill="currentColor"/><circle cx="7.2" cy="18.5" r="1.4" fill="currentColor"/><circle cx="4.2" cy="9.3" r="1.4" fill="currentColor"/>',
 
   // C. 进步成长
-  up10: '<path d="M5.5 18.2L17.5 6.2M11.4 6.2H17.5V12.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
-  up30: '<path d="M13.4 4L6.2 13H11.6L10.4 20L17.8 10.8H12.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
-  up2: '<path d="M4.8 18.2H9.4V13.8H14V9.4H18.8" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 6.2H18.8V9.4" fill="none" stroke="currentColor" stroke-width="1.55" stroke-opacity="0.52" stroke-linecap="round" stroke-linejoin="round"/>',
-  up3: '<path d="M4.5 16.5L9.2 12.2L12.6 14.4L18.8 7.2M14.8 7.2H18.8V11.2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
-  beat_zhongkao: '<path d="M5.8 18.8V11.2C5.8 5.8 18.2 5.8 18.2 11.2V18.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.52" stroke-linecap="round"/><path d="M4.6 16.2L18.6 7.2M15.2 6.8L18.6 7.2L17.5 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  half_up: '<path d="M4.5 12.5H19.5" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52" stroke-linecap="round"/><path d="M12 18.2V5.8M7.8 10L12 5.8L16.2 10" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
-  comeback: '<path d="M4.5 10.2L8.5 15.8L12 12.6L15.5 15.8L19.5 10.2" fill="none" stroke="currentColor" stroke-width="1.55" stroke-opacity="0.52" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18.5V5.6M8.6 9L12 5.6L15.4 9" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
+  up10: '<path d="M5 18.5L17.5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 6H17.5V12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="11.2" r="1.4" fill="currentColor"/><circle cx="15.5" cy="16.8" r="1.2" fill="currentColor" fill-opacity="0.75"/>',
+  up30: '<path d="M13.5 3.5L5.8 13.2H11.5L10.2 20.5L18.5 10.4H12.7Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  up2: '<path d="M4.5 18.5H9.2V14H14V9.5H19.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 6L19.4 6V9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 12.8L19.2 6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>',
+  up3: '<path d="M12 3.8C15.2 6.5 16.2 10.2 15.2 14.5H8.8C7.8 10.2 8.8 6.5 12 3.8Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.5L5.8 15.2L8.8 15.5M15.2 12.5L18.2 15.2L15.2 15.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="1.6" fill="currentColor"/><path d="M10.4 17.2L12 20.4L13.6 17.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  beat_zhongkao: '<path d="M5.5 19V11C5.5 7.4 8.4 4.5 12 4.5C15.6 4.5 18.5 7.4 18.5 11V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.8 16.2C7.8 12.2 12.2 9.4 19.2 6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.6 5.6L19.4 6.3L17.6 9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  half_up: '<path d="M4 12H20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5" stroke-linecap="round"/><path d="M12 18.5V5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7.5 9.8L12 5.3L16.5 9.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.8 15.2L12 12L15.2 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>',
+  comeback: '<path d="M12 16.5C10.5 12.8 7.5 10.5 3.6 9.6C5 13 6.8 15.2 9.4 16.4M12 16.5C13.5 12.8 16.5 10.5 20.4 9.6C19 13 17.2 15.2 14.6 16.4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 18.8V7.2M12 4.2C13.8 6 14 7.6 12 9.2C10 7.6 10.2 6 12 4.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
 
   // D. 稳定专注
-  attend_all: '<rect x="4.8" y="6.2" width="14.4" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 4.4V7.4M15.6 4.4V7.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.8 13.6L11.1 15.8L15.2 11.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  iron: '<path d="M12 4.4L18.4 7.6V13.4L12 19.6L5.6 13.4V7.6Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="11.8" r="1.8" fill="currentColor"/>',
-  steady3: '<path d="M4.5 7.8H19.5M4.5 16.2H19.5" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.52" stroke-linecap="round"/><path d="M4.5 12H8L9.8 9.5L12 14.5L14.2 9.8L16 12H19.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
-  excel3: '<ellipse cx="12" cy="12" rx="8" ry="4" transform="rotate(-16 12 12)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="6.5" cy="13.8" r="1.35" fill="currentColor"/><circle cx="17.5" cy="10.2" r="1.35" fill="currentColor"/>',
-  never_drop: '<circle cx="12" cy="6.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M12 8.4V18.8M8.6 11.4H15.4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M6.6 14.4C6.6 18.2 17.4 18.2 17.4 14.4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>',
+  attend_all: '<rect x="4.5" y="6" width="15" height="13.5" rx="2.2" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 4V7.2M15.8 4V7.2M4.5 10H19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.8 14.6L11.1 16.8L15.4 12.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  iron: '<path d="M12 4L18.8 7.4V13.2C18.8 16.6 15.8 18.8 12 20.2C8.2 18.8 5.2 16.6 5.2 13.2V7.4Z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M12 8.2L15.2 11.4L12 15.4L8.8 11.4Z" fill="currentColor"/>',
+  steady3: '<path d="M4 7.5H20M4 16.5H20" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" stroke-opacity="0.72"/><path d="M4 12H7.6L9.4 9.2L12 14.8L14.4 9.8L16.2 12H20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  excel3: '<ellipse cx="12" cy="12" rx="8.2" ry="4.5" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="6.2" cy="14" r="1.6" fill="currentColor"/><circle cx="17.8" cy="10" r="1.6" fill="currentColor"/>',
+  never_drop: '<circle cx="12" cy="6.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.3V19.2M8.2 11.4H15.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.2 14.2C6.2 17.4 8.8 19.2 12 19.2C15.2 19.2 17.8 17.4 17.8 14.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.8 15.2L6.2 13.8L7.6 15.2M16.4 15.2L17.8 13.8L19.2 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
 
   // E. 挑战突破
-  all80: '<path d="M12 4.8L14 9.5L19 9.9L15.1 13.1L16.3 18.2L12 15.4L7.7 18.2L8.9 13.1L5 9.9L10 9.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
-  all70: '<path d="M4 18.2L10 7.4L13.8 13.8L16.2 10.6L20 18.2Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
-  top3x5: '<path d="M7.8 18.6V13H16.2V18.6M6 18.6H18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4.6L13 7.1L15.6 7.3L13.6 9L14.2 11.4L12 10.1L9.8 11.4L10.4 9L8.4 7.3L11 7.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
-  double_full: '<path d="M9 5.8L10.1 8.9L13.2 10L10.1 11.1L9 14.2L7.9 11.1L4.8 10L7.9 8.9Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M15.6 10.2L16.6 13L19.4 14L16.6 15L15.6 17.8L14.6 15L11.8 14L14.6 13Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-opacity="0.52" stroke-linejoin="round"/>',
-  rate95: '<path d="M4.8 18.6L11.4 8.4L15.6 14.6L19.2 18.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.4 8.4V4.2L16.4 5.8L11.4 7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  perfect_all: '<polygon points="7.6,5.6 16.4,5.6 19.8,10.4 12,18.8 4.2,10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.4 10.4H19.6" stroke="currentColor" stroke-width="1.35" stroke-opacity="0.52"/>',
+  all80: '<path d="M12 4.5L13.7 9.3L18.8 9.6L14.8 12.8L16.2 17.8L12 14.9L7.8 17.8L9.2 12.8L5.2 9.6L10.3 9.3Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="5.2" cy="5.5" r="1.2" fill="currentColor"/><circle cx="19" cy="5.5" r="1.2" fill="currentColor"/><circle cx="19" cy="18.2" r="1.1" fill="currentColor"/>',
+  all70: '<path d="M3.5 18.5L9.8 7.2L14 13.8L16.4 10.4L20.5 18.5Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M7.8 10.8L9.8 11.8L11.6 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  top3x5: '<path d="M6 18.8H18M7.8 18.8V12.5H16.2V18.8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4.5L13.2 7.5L16.4 7.7L13.9 9.7L14.7 12.5H9.3L10.1 9.7L7.6 7.7L10.8 7.5Z" fill="currentColor"/>',
+  double_full: '<path d="M8.8 5.4L10.1 8.8L13.5 10.1L10.1 11.4L8.8 14.8L7.5 11.4L4.1 10.1L7.5 8.8Z" fill="currentColor"/><path d="M15.8 9.2L17 12.4L20.2 13.6L17 14.8L15.8 18L14.6 14.8L11.4 13.6L14.6 12.4Z" fill="currentColor" fill-opacity="0.82"/>',
+  rate95: '<path d="M4.2 19L11.2 8.2L15.5 14.5L19.8 19Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.2 8.2V3.8L16.6 5.5L11.2 7.4" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  perfect_all: '<polygon points="7.5,5.2 16.5,5.2 20.2,10.2 12,19.4 3.8,10.2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.8 10.2H20.2M7.5 5.2L9.4 10.2L12 19.4L14.6 10.2L16.5 5.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
 
   // F. 坚持积累
-  n5: '<path d="M6 9.6L12 15.2L18 9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-  n10: '<path d="M6 8.4L12 13.4L18 8.4M6 13.4L12 18.4L18 13.4" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
-  n20: '<path d="M6 6L17.2 17.2M18 6L6.8 17.2" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/><path d="M5.4 14.6L9.4 18.6M18.6 14.6L14.6 18.6" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.52" stroke-linecap="round"/>',
-  term_full: '<circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.8V12L15 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>',
+  n5: '<path d="M5.5 8.5L12 14.5L18.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 13.5L12 19.2L18.5 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/><circle cx="12" cy="6.2" r="1.6" fill="currentColor"/>',
+  n10: '<path d="M5.5 7.5L12 13L18.5 7.5M5.5 12.2L12 17.8L18.5 12.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3.8L13.1 6.2L15.6 6.5L13.8 8.2L14.2 10.6L12 9.4L9.8 10.6L10.2 8.2L8.4 6.5L10.9 6.2Z" fill="currentColor"/>',
+  n20: '<path d="M5.5 5.5L17.5 17.5M18.5 5.5L6.5 17.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5 14.5L9.5 19M19 14.5L14.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="11.5" r="2.6" fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="1.6"/>',
+  term_full: '<circle cx="12" cy="12" r="7.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5V12L15.2 14.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.6 5.2L18.6 7.2L20.8 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
 
   // G. 班级集体
-  cls_up: '<circle cx="8" cy="10.2" r="1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><circle cx="16" cy="10.2" r="1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.52"/><circle cx="12" cy="7.4" r="2.2" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M5 18C5 14.4 19 14.4 19 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>',
-  cls_all_pass: '<circle cx="12" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><circle cx="16.3" cy="10.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><circle cx="14.6" cy="15.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><circle cx="9.4" cy="15.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><circle cx="7.7" cy="10.6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.52"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
-  cls_top3: '<path d="M12 4.8L12.9 7.1L15.4 7.3L13.5 8.9L14.1 11.2L12 9.9L9.9 11.2L10.5 8.9L8.6 7.3L11.1 7.1Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M6.8 12.7L7.5 14.4L9.3 14.6L7.9 15.8L8.3 17.5L6.8 16.5L5.3 17.5L5.7 15.8L4.3 14.6L6.1 14.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.52" stroke-linejoin="round"/><path d="M17.2 12.7L17.9 14.4L19.7 14.6L18.3 15.8L18.7 17.5L17.2 16.5L15.7 17.5L16.1 15.8L14.7 14.6L16.5 14.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.52" stroke-linejoin="round"/>',
+  cls_up: '<circle cx="8" cy="10" r="2.2" fill="currentColor" fill-opacity="0.85"/><circle cx="16" cy="10" r="2.2" fill="currentColor" fill-opacity="0.85"/><circle cx="12" cy="7.2" r="2.5" fill="currentColor"/><path d="M4.5 18.2C4.5 15.6 6.8 14.2 12 14.2C17.2 14.2 19.5 15.6 19.5 18.2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  cls_all_pass: '<circle cx="12" cy="7.2" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="16.6" cy="10.5" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="14.8" cy="15.8" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="9.2" cy="15.8" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="7.4" cy="10.5" r="2.8" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+  cls_top3: '<path d="M12 4.2L13.1 6.8L15.9 7L13.7 8.8L14.4 11.5L12 10L9.6 11.5L10.3 8.8L8.1 7L10.9 6.8Z" fill="currentColor"/><path d="M6.4 12.2L7.2 14.1L9.2 14.3L7.7 15.6L8.2 17.6L6.4 16.5L4.6 17.6L5.1 15.6L3.6 14.3L5.6 14.1Z" fill="currentColor" fill-opacity="0.82"/><path d="M17.6 12.2L18.4 14.1L20.4 14.3L18.9 15.6L19.4 17.6L17.6 16.5L15.8 17.6L16.3 15.6L14.8 14.3L16.8 14.1Z" fill="currentColor" fill-opacity="0.82"/>',
 
   // H. 特殊趣味
-  tie_score: '<path d="M6 18.6L10.5 5.8M18 18.6L13.5 5.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.4 14.6H14.6M9.4 17.2H14.6" stroke="currentColor" stroke-width="1.7" stroke-opacity="0.52" stroke-linecap="round"/>',
-  nine_all: '<circle cx="6.6" cy="6.6" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="12" cy="6.6" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="6.6" cy="12" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="17.4" cy="12" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="6.6" cy="17.4" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="12" cy="17.4" r="1.35" fill="currentColor" fill-opacity="0.52"/><circle cx="17.4" cy="17.4" r="1.35" fill="currentColor" fill-opacity="0.52"/>',
-  bottom_up: '<path d="M5 9.8L10 17.4L18.4 6.4M13.8 6.4H18.4V11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  tie_score: '<path d="M5.5 19L10.5 5.5M18.5 19L13.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.2 6.2L4.8 8.2L8.4 11.5Z" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13.8 6.2L19.2 8.2L15.6 11.5Z" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 14.5H14.5M9.5 17H14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  nine_all: '<circle cx="6.2" cy="6.2" r="1.6" fill="currentColor"/><circle cx="12" cy="6.2" r="1.6" fill="currentColor"/><circle cx="17.8" cy="6.2" r="1.6" fill="currentColor"/><circle cx="6.2" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="17.8" cy="12" r="1.6" fill="currentColor"/><circle cx="6.2" cy="17.8" r="1.6" fill="currentColor"/><circle cx="12" cy="17.8" r="1.6" fill="currentColor"/><circle cx="17.8" cy="17.8" r="1.6" fill="currentColor"/>',
+  bottom_up: '<path d="M4.5 9.5L9.8 17.8L18.8 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 6H18.8V11.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.8" cy="17.8" r="2.1" fill="currentColor"/>',
 };
 
 function glyphKeyOf(id) {
@@ -107,83 +106,122 @@ function glyphKeyOf(id) {
   return s;
 }
 
-function subMarkOf(id) {
+function cornerTagOf(id) {
   const s = String(id || '');
-  if (!s.startsWith('subj_')) return '';
-  if (s.endsWith('_r1')) return '1';
-  if (s.endsWith('_r2')) return '2';
-  if (s.endsWith('_r3')) return '3';
-  if (s.endsWith('_star')) return '★';
-  return '';
+  if (s.startsWith('subj_')) {
+    if (s.endsWith('_r1')) return '1';
+    if (s.endsWith('_r2')) return '2';
+    if (s.endsWith('_r3')) return '3';
+    if (s.endsWith('_star')) return '★';
+  }
+  const map = {
+    rank1: '1', rank2: '2', rank3: '3',
+    g50: '50', g10: '10', g1: 'Ⅰ', perfect: '100',
+    top3x5: '×5', rate95: '95', n5: '5', n10: '10', n20: '20', nine_all: '9',
+  };
+  return map[s] || '';
 }
 
-function smoothHexPath(cx, cy, r) {
-  const pts = [];
-  for (let i = 0; i < 6; i += 1) {
-    const a = (-Math.PI / 2) + (Math.PI * 2 * i) / 6;
-    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+function starPolygon(cx, cy, outerR, innerR, points) {
+  const coords = [];
+  for (let i = 0; i < points * 2; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (-Math.PI / 2) + (Math.PI * i) / points;
+    coords.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
   }
-  const f = 0.22;
-  let d = '';
-  for (let i = 0; i < 6; i += 1) {
-    const prev = pts[(i + 5) % 6];
-    const curr = pts[i];
-    const next = pts[(i + 1) % 6];
-    const p1x = curr[0] + (prev[0] - curr[0]) * f;
-    const p1y = curr[1] + (prev[1] - curr[1]) * f;
-    const p2x = curr[0] + (next[0] - curr[0]) * f;
-    const p2y = curr[1] + (next[1] - curr[1]) * f;
-    d += (i === 0 ? `M${p1x.toFixed(1)} ${p1y.toFixed(1)}` : ` L${p1x.toFixed(1)} ${p1y.toFixed(1)}`);
-    d += ` Q${curr[0].toFixed(1)} ${curr[1].toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
-  }
-  return d + ' Z';
+  return coords.join(' ');
 }
 
 let crestUidSeq = 0;
 
-/** 渲染单枚「素光微雕」极简 SVG 徽章（Apple 精工圆章 / Squircle / 柔角六边 + 极简单线图腾）。 */
+/** 渲染单枚「星辉纹章」完整 SVG（含稀有度精工底座、特效光芒、24×24 专属图腾与角标）。 */
 export function crestSvg(item, state) {
   const uid = `ac${++crestUidSeq}`;
   const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
   const pal = CREST_PALETTE[rar];
   const locked = state === 'locked';
+  const active = state === 'active';
   const fillUrl = locked ? `url(#${uid}_lk)` : `url(#${uid}_g)`;
-  const strokeCol = locked ? 'var(--line-2, #cbd5e1)' : pal.border;
+  const strokeCol = locked ? 'var(--line-2, #cbd5e1)' : pal.rim;
   const glyphCol = locked ? 'var(--muted, #94a3b8)' : pal.icon;
-  const sw = (rar === 'mythic' || rar === 'legend') ? '1.7' : '1.4';
 
-  let frameLayer = '';
-  if (rar === 'mythic' || rar === 'rare') {
-    frameLayer = `<rect x="11" y="11" width="74" height="74" rx="22" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="${sw}"/>`
-      + (locked ? '' : `<rect x="15.5" y="15.5" width="65" height="65" rx="18" fill="none" stroke="${pal.inner}" stroke-width="1"/>`);
-  } else if (rar === 'epic') {
-    frameLayer = `<path d="${smoothHexPath(48, 48, 39.5)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="${sw}" stroke-linejoin="round"/>`
-      + (locked ? '' : `<path d="${smoothHexPath(48, 48, 34.5)}" fill="none" stroke="${pal.inner}" stroke-width="1" stroke-linejoin="round"/>`);
-  } else {
-    frameLayer = `<circle cx="48" cy="48" r="37.5" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="${sw}"/>`
-      + (locked ? '' : `<circle cx="48" cy="48" r="33" fill="none" stroke="${pal.inner}" stroke-width="1"/>`);
+  // 背景光晕与旋转光芒（仅生效中的高稀有度）
+  let fxLayer = '';
+  if (active && (rar === 'mythic' || rar === 'legend')) {
+    const rays = rar === 'mythic' ? 12 : 8;
+    let lines = '';
+    for (let i = 0; i < rays; i += 1) {
+      const a = (Math.PI * 2 * i) / rays;
+      const x1 = (48 + 20 * Math.cos(a)).toFixed(1);
+      const y1 = (48 + 20 * Math.sin(a)).toFixed(1);
+      const x2 = (48 + 44 * Math.cos(a)).toFixed(1);
+      const y2 = (48 + 44 * Math.sin(a)).toFixed(1);
+      lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${pal.rim}" stroke-opacity="${i % 2 === 0 ? '0.72' : '0.36'}" stroke-width="${i % 2 === 0 ? '1.8' : '1'}" stroke-linecap="round"/>`;
+    }
+    fxLayer = `<circle class="ach-glow" cx="48" cy="48" r="42" fill="url(#${uid}_gl)"/><g class="ach-rays">${lines}</g>`;
+  } else if (active && (rar === 'epic' || rar === 'rare')) {
+    fxLayer = `<circle class="ach-glow" cx="48" cy="48" r="38" fill="url(#${uid}_gl)"/>`;
   }
 
+  // 五档精工纹章底座
+  let frameLayer = '';
+  if (rar === 'mythic') {
+    const laurelCol = locked ? 'var(--line-2, #cbd5e1)' : '#FDE047';
+    frameLayer = `<path d="M18 65 C10 52 11 33 21 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<path d="M78 65 C86 52 85 33 75 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
+      + `<circle cx="14.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/><circle cx="81.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/>`
+      + `<circle cx="16.5" cy="31" r="1.8" fill="${laurelCol}"/><circle cx="79.5" cy="31" r="1.8" fill="${laurelCol}"/>`
+      + `<polygon points="${starPolygon(48, 48, 33.5, 27.5, 10)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="48" r="24.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>`
+      + `<path d="M48 7.5L50.3 12.2L55 14L50.3 15.8L48 20.5L45.7 15.8L41 14L45.7 12.2Z" fill="${locked ? laurelCol : '#FEF08A'}"/>`;
+  } else if (rar === 'legend') {
+    const ribCol = locked ? 'var(--surface-2, #e2e8f0)' : '#D97706';
+    frameLayer = `<path d="M34 73L30 85L39 81L44 86L46 75M62 73L66 85L57 81L52 86L50 75" fill="${ribCol}" stroke="${strokeCol}" stroke-width="1.2" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 46, 33, 25, 8)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="1.9" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="46" r="22.5" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="1.25"/>`;
+  } else if (rar === 'epic') {
+    frameLayer = `<path d="M48 13 L75 23 V48 C75 64 63 75 48 82 C33 75 21 64 21 48 V23 Z" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<path d="M48 18.5 L69.5 26.5 V47.5 C69.5 60.5 60 69.8 48 75.8 C36 69.8 26.5 60.5 26.5 47.5 V26.5 Z" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else if (rar === 'rare') {
+    frameLayer = `<polygon points="${starPolygon(48, 48, 33, 33, 6)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 48, 27, 27, 6)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else {
+    frameLayer = `<circle cx="48" cy="48" r="30.5" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2"${locked ? ' stroke-dasharray="4 3"' : ''}/>`
+      + `<circle cx="48" cy="48" r="25.5" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-dasharray="2.5 2.5"/>`;
+  }
+
+  const sheenLayer = locked ? '' : `<ellipse cx="48" cy="34" rx="19" ry="11" fill="url(#${uid}_sh)"/>`;
+  const cyShift = rar === 'legend' ? 28.5 : 30.5;
   const gKey = glyphKeyOf(item.id);
   const glyphMarkup = GLYPHS[gKey] || GLYPHS.first_exam;
-  const glyphLayer = `<g transform="translate(27.6, 27.6) scale(1.7)" color="${glyphCol}">${glyphMarkup}</g>`;
+  const glyphLayer = `<g transform="translate(30.5, ${cyShift}) scale(1.46)" color="${glyphCol}">${glyphMarkup}</g>`;
 
-  const mark = subMarkOf(item.id);
-  const markLayer = mark
-    ? `<g><circle cx="75" cy="75" r="10" fill="${locked ? 'var(--surface-2, #eef1f5)' : pal.subBg}" stroke="${strokeCol}" stroke-width="1.2"/>`
-      + `<text x="75" y="78.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="${glyphCol}">${esc(mark)}</text></g>`
-    : '';
+  const tag = cornerTagOf(item.id);
+  let tagLayer = '';
+  if (tag) {
+    const pw = tag.length > 2 ? 26 : (tag.length === 2 ? 22 : 18);
+    const px = 76 - pw;
+    const py = 63;
+    tagLayer = `<g><rect x="${px}" y="${py}" width="${pw}" height="18" rx="9" fill="${locked ? 'var(--surface-2, #e2e8f0)' : pal.subBg}" stroke="${locked ? 'var(--line-2, #cbd5e1)' : pal.rim}" stroke-width="1.4"/>`
+      + `<text x="${(px + pw / 2).toFixed(1)}" y="${(py + 12.6).toFixed(1)}" text-anchor="middle" font-size="${tag.length > 2 ? '8.5' : '10.5'}" font-weight="800" fill="${locked ? 'var(--muted, #64748b)' : pal.subFg}">${esc(tag)}</text></g>`;
+  }
 
   return `<svg viewBox="0 0 96 96" aria-hidden="true">
     <defs>
-      <linearGradient id="${uid}_g" x1="16%" y1="10%" x2="84%" y2="90%">
-        <stop offset="0%" stop-color="${pal.grad[0]}"/><stop offset="100%" stop-color="${pal.grad[1]}"/>
+      <linearGradient id="${uid}_g" x1="15%" y1="10%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="${pal.grad[0]}"/><stop offset="52%" stop-color="${pal.grad[1]}"/><stop offset="100%" stop-color="${pal.grad[2]}"/>
       </linearGradient>
       <linearGradient id="${uid}_lk" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="rgba(148,163,184,0.12)"/><stop offset="100%" stop-color="rgba(100,116,139,0.06)"/>
+        <stop offset="0%" stop-color="rgba(148,163,184,0.18)"/><stop offset="100%" stop-color="rgba(100,116,139,0.09)"/>
+      </linearGradient>
+      <radialGradient id="${uid}_gl" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${pal.glow}" stop-opacity="0.46"/><stop offset="65%" stop-color="${pal.glow}" stop-opacity="0.14"/><stop offset="100%" stop-color="${pal.glow}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="${uid}_sh" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
       </linearGradient>
     </defs>
-    ${frameLayer}${glyphLayer}${markLayer}
+    ${fxLayer}${frameLayer}${sheenLayer}${glyphLayer}${tagLayer}
   </svg>`;
 }
 
@@ -195,7 +233,7 @@ export function badgeLabel(name) {
   return { sub: '', main: s };
 }
 
-/** 成就卡（素光微雕徽章 + 柔和丝光 + 名称 + 状态脚注）。 */
+/** 成就卡（星辉纹章 + 动态流光 + 名称 + 状态脚注）。 */
 export function badgeHtml(item, idx) {
   const state = !item.unlocked ? 'locked' : (item.status === 'expired' ? 'expired' : 'active');
   const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
@@ -244,7 +282,9 @@ export function sortPills(items) {
 }
 
 /**
- * 单枚成就胶囊：极简微型单线图腾 + 名称 + 可选小标。
+ * 单枚成就胶囊：专属微型矢量图腾 + 名称 + 可选小标（传说/神话自带流光特效）。
+ * opts.interactive === false 时输出 <span>（用于回顾故事等非交互场景）。
+ * opts.tag 为小标文案（如「限时」「已失效」）。
  */
 export function pillHtml(item, opts) {
   opts = opts || {};
@@ -292,7 +332,7 @@ const LEVEL_COLOR = {
   gold: ['#FAC775', '#854F0B'],
   platinum: ['#9FE1CB', '#0F6E56'],
   diamond: ['#B5D4F4', '#185FA5'],
-  king: ['#E9D7AC', '#23212B'],
+  king: ['#F7C1C1', '#A32D2D'],
 };
 
 export function levelCardHtml(archive) {
@@ -325,7 +365,7 @@ export function levelCardHtml(archive) {
 
 const RAR_ORDER = ['common', 'rare', 'epic', 'legend', 'mythic'];
 const RAR_LABEL = { common: '普通', rare: '稀有', epic: '史诗', legend: '传说', mythic: '神话' };
-const RAR_COLOR = { common: '#888780', rare: '#2D5B94', epic: '#6B5CB5', legend: '#B58224', mythic: '#282530' };
+const RAR_COLOR = { common: '#888780', rare: '#378ADD', epic: '#7F77DD', legend: '#BA7517', mythic: '#E24B4A' };
 
 function donutViz(segs, unitText) {
   const total = segs.reduce((a, b) => a + b.value, 0);

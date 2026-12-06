@@ -104,3 +104,116 @@
   body .top-actions button, body .mobile-view-tabs button { min-height: 42px; }
 }
 
+/* The status controls share the stage's grid cell, above the scrolling paper. */
+@media screen {
+  body .canvas-area {
+    isolation: isolate;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body .canvas-area > .stage { grid-area: 1 / 1; min-height: 0; }
+  body .canvas-area .canvas-status {
+    position: absolute;
+    inset: auto 10px 10px auto;
+    z-index: 2;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    max-width: calc(100% - 20px);
+    height: auto;
+    padding: 0;
+    pointer-events: none;
+  }
+  body .canvas-status .canvas-pill {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 32px;
+    padding-inline: 9px;
+    border: 1px solid #b5bdc759;
+    background: rgb(251 252 254 / 90%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 2px 7px #17233418;
+    color: #404957;
+    pointer-events: auto;
+  }
+  body .canvas-status .canvas-pill-label { max-width: 7em; }
+  body .canvas-status button:active { background: #dfe9f6; }
+  body .panel {
+    background: #f1f2f5;
+    border-right: 1px solid #d7d9df;
+  }
+  body .panel .panel-tabs {
+    gap: 2px;
+    margin: 2px 0 18px;
+    padding: 3px;
+    border: 0;
+    border-radius: 12px;
+    background: #e0e2e8;
+  }
+  body .panel .panel-tabs [role="tab"] {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 4px;
+    border: 0;
+    border-radius: 9px;
+    color: #545b66;
+  }
+  body .panel .panel-tabs [aria-selected="true"] {
+    background: white;
+    color: #1d2633;
+    box-shadow: 0 1px 4px #17233426 !important;
+  }
+  body .panel .outline-row {
+    padding: 4px 8px;
+    border-radius: 11px;
+    min-height: 44px;
+    margin: 1px 0;
+  }
+  body .panel .outline-title { min-height: 36px; font-weight: 530; }
+  body .panel .outline-row.is-selected {
+    background: #dae6f5;
+    border-color: #cddbeb;
+  }
+  body .panel .outline-row:not(.is-selected):not(:focus-within) .outline-actions { display: none; }
+  body .panel .outline-row .outline-actions { flex-wrap: wrap; }
+  body .panel .outline-action { min-width: 32px; width: 32px; min-height: 36px; }
+  body .panel .control-group {
+    border: 1px solid #dee0e6;
+    border-radius: 14px;
+    background: #fff;
+    margin-bottom: 8px;
+    padding-inline: 10px;
+  }
+  body .panel .control-group > summary { min-height: 44px; }
+  body :is(.panel,.format-toolbar) button:active:not(:disabled) { background-color: #dbe5f1; }
+  body :is(.panel,.format-toolbar) :focus-visible { outline: 2px solid #3973b4; outline-offset: 1px; }
+}
+@media screen and (min-width: 921px) {
+  body .format-toolbar {
+    background: #f7f7f9;
+    padding: 18px 10px;
+    border-left: 1px solid #d7d9df;
+  }
+  body .format-toolbar .format-row { gap: 8px; padding-bottom: 8px; }
+  body .format-toolbar .format-row-head { padding: 2px 3px 8px; }
+  body .format-toolbar .format-row-head h3 { font-size: 15px; letter-spacing: -.02em; }
+  body .format-toolbar .format-row > .format-group {
+    background: white;
+    border: 1px solid #dfe1e7;
+    border-radius: 11px;
+    padding: 3px;
+    gap: 2px;
+    min-width: 0;
+  }
+  body .format-toolbar .format-row .format-btn { min-width: 0; min-height: 36px; border-radius: 8px; }
+  body .format-toolbar .format-row .format-btn.is-active { background: #e0eaf7; color: #204f88; }
+  body .format-toolbar .font-metric-group .size-field,
+  body .format-toolbar .size-field #textSize { width: 100%; min-width: 0; border: 0; }
+  body .format-toolbar .more-format-toggle { min-height: 40px; padding-inline: 5px; color: #285d98; }
+}
+@media screen and (max-width: 420px) {
+  body .canvas-status .canvas-pill { gap: 3px; padding-inline: 6px; font-size: 11px; }
+}
+

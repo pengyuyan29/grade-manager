@@ -108,14 +108,15 @@ button { font: inherit; color: inherit; }
 .brand-glyph {
   width: 36px;
   height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+  display: block;
+  border-radius: 11px;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.24);
   color: var(--ink);
 }
+.brand-glyph img { display: block; width: 100%; height: 100%; }
 .brand-glyph svg { width: 19px; height: 19px; }
 .brand-meta { display: grid; line-height: 1.15; }
 .brand-meta strong { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }

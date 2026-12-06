@@ -302,7 +302,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 1. 直接下载安装（推荐）
 - **从你部署的网站下载**：访问 `http(s)://<你的服务地址>/app`（部署后服务端会自动从 GitHub 拉取最新 APK 缓存至本机；如本机未缓存则自动跳转 GitHub Release 下载）。
-- **从 GitHub Releases 下载**：前往 https://github.com/pengyuyan29/grade-manager/releases/latest 下载 `gradebook-1.2.1.apk`。
+- **从 GitHub Releases 下载**：前往 https://github.com/pengyuyan29/grade-manager/releases/latest 下载 `gradebook-1.2.2.apk`。
 
 ### 2. 首次配置自建服务器地址
 - 开源发行版 APK **不内置任何默认服务地址**。

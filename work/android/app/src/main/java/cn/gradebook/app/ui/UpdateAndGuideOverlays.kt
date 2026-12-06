@@ -403,8 +403,8 @@ private fun buildGuideSteps(mode: GuideMode): List<GuideStepSpec> = when (mode) 
         ),
         GuideStepSpec(
             badge = "NEW FEATURE · 自动更新与自建部署",
-            title = "全新 Logo & 双源自动更新",
-            description = "焕新立体微光自适应图标，支持自建服务器自定义地址连接；检测或下载新版本时优先当前服务器，失败自动切换 GitHub Release 源。",
+            title = "极简全新图标 & 双源自动更新",
+            description = "换装极简几何三阶跃升自适应图标，支持自建服务器自定义地址连接；检测或下载新版本时优先当前服务器，失败自动切换 GitHub Release 源。",
             tips = listOf(
                 "可在登录页随时切换公网 HTTPS 或局域网自建服务器地址",
                 "可在「我的 → 检查更新」或「使用指引」随时核对版本与重温向导",

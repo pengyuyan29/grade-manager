@@ -40,9 +40,11 @@ public final class MainActivity extends Activity {
     private FileOutputStream staging;
     private String suggestedName;
     private boolean choosingDestination;
+    private AppUpdates updates;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        updates = new AppUpdates(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(245, 245, 247));
         if (Build.VERSION.SDK_INT >= 30) {
@@ -141,6 +143,9 @@ public final class MainActivity extends Activity {
             if (!HOME.equals(url)) { result.cancel(); return true; }
             try {
                 switch (message) {
+                    case "pad:update":
+                        updates.check(true);
+                        break;
                     case "pad:print":
                         PrintManager printer = (PrintManager) getSystemService(PRINT_SERVICE);
                         String title = view.getTitle() == null ? "简历" : view.getTitle();
@@ -234,7 +239,18 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed() { handleBack(); }
 
+    @Override protected void onResume() {
+        super.onResume();
+        updates.resume();
+    }
+
+    @Override protected void onPause() {
+        updates.pause();
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
+        updates.close();
         if (!choosingDestination || isFinishing()) discard();
         if (fileSelection != null) fileSelection.onReceiveValue(null);
         editor.destroy();
