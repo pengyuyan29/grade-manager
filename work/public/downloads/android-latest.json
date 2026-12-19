@@ -1,29 +1,29 @@
 {
-    "platform":  "android",
-    "appName":  "成绩册",
-    "versionName":  "1.2.2",
-    "versionCode":  122,
-    "minSupportedCode":  1,
-    "forceUpdate":  false,
-    "releasedAt":  "2026-12-06",
-    "fileName":  "gradebook-1.2.2.apk",
-    "downloadUrl":  "/downloads/gradebook-1.2.2.apk",
-    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.2.2/gradebook-1.2.2.apk",
-    "githubReleaseUrl":  "https://github.com/pengyuyan29/grade-manager/releases/latest",
-    "pageUrl":  "/app.html",
-    "sha256":  "44B1A50B4E7C373A7BDCCDB5D64EC9C9688A1E94292A9C2D962C703D44F4117B",
-    "sizeBytes":  1575767,
-    "minAndroid":  "Android 8.0+",
-    "highlights":  [
-                       "全新极简几何 App 图标（深岩蓝基底 + 2:3:4 磨砂三阶跃升柱），同步支持 Android 13+ 单色主题图标",
-                       "恢复「星辉纹章」76 枚成就立体徽章与旋转星芒/流光特效，网页端与客户端视觉完全对齐",
-                       "保留所有 App 弹窗与底部抽屉的状态栏/挖孔屏安全区避让，不再顶到屏幕最上方",
-                       "沿用永久固定正式签名支持无缝覆盖升级，并同步对齐服务端主站与展示页图标与版本信息"
-                   ],
-    "changelog":  [
-                      "升级至 v1.2.2：重新设计极简风格 App 图标（深岩蓝基底 + 瑞士 2:3:4 比例三阶跃升柱，新增 Android 13+ 单色主题图标），告别繁杂堆叠",
-                      "恢复 Android 与网页端 76 枚成就徽章为「星辉纹章」立体特效版本（五档专属纹章轮廓、旋转星芒、呼吸光晕、对角流光与炫彩佩戴胶囊）",
-                      "服务端网页全面对齐新 App 图标（浏览器标签、登录页、侧边栏、移动端顶栏与下载页）及成就徽章系统",
-                      "保留全部 App 内弹窗的状态栏与挖孔屏避让修复，沿用同一永久固定 Release 签名可直接无缝覆盖升级"
-                  ]
+  "platform": "android",
+  "appName": "成绩册",
+  "versionName": "1.3.0",
+  "versionCode": 130,
+  "minSupportedCode": 1,
+  "forceUpdate": false,
+  "releasedAt": "2026-12-19",
+  "fileName": "gradebook-1.3.0.apk",
+  "downloadUrl": "/downloads/gradebook-1.3.0.apk",
+  "fallbackDownloadUrl": "https://github.com/pengyuyan29/grade-manager/releases/download/v1.3.0/gradebook-1.3.0.apk",
+  "githubReleaseUrl": "https://github.com/pengyuyan29/grade-manager/releases/latest",
+  "pageUrl": "/app.html",
+  "sha256": "B961522C7F873B330FBF7C67F85C5B688271C314EDBC46899613C9621B2A1A31",
+  "sizeBytes": 1612872,
+  "minAndroid": "Android 8.0+",
+  "highlights": [
+    "按学期、学年查看个人和班级趋势",
+    "点击学科热力图查看单科成绩与排名",
+    "首页展示班排、年排和学科进退步",
+    "教师录入保留原始小数和旋转前的草稿"
+  ],
+  "changelog": [
+    "首页支持切换考试，显示得分、班排、年排和可比场次的变化，点击学科可查看单科趋势",
+    "分析页新增学期、学年和单场筛选，支持个人与班均双线对照、班排和年排走势",
+    "学科热力图可点开逐场明细，教师可查看班级分布、及格率和优秀率",
+    "教师编辑成绩时保留原始精度与旋转前的草稿，清空成绩前需确认，保存与刷新分别提示结果"
+  ]
 }

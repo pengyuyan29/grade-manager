@@ -62,7 +62,17 @@ GRADE_GRADLE_BIN=F:\CherryStdio\musicplayer\shared-backend\.build\gradle-home\wr
 
 ---
 
-## 四、标准一键全链路发布命令（持久化流水线）
+## 四、本地构建与验证
+
+在仓库根目录执行以下命令，生成正式签名包，更新下载清单、服务端与站点页面，运行 Android 和 Node 测试。三个跳过选项让发布脚本停在本地验证阶段。
+
+```powershell
+.\scripts\publish-release.ps1 -Build -SkipGitPush -SkipGitHubRelease -SkipServer
+```
+
+检查 `dist/android/` 下的 APK 与 `work/public/downloads/android-latest.json` 中的文件名、大小和 SHA-256。已部署实例优先读取 `DATA_DIR/downloads/` 的清单，线上升级时需要同时同步清单与安装包。
+
+## 五、标准一键全链路发布命令（持久化流水线）
 
 以后每次迭代版本，**只需修改 `work/android/version.properties` 与 `work/public/downloads/android-latest.json` 中的更新日志，然后执行一条命令即可完成全链路同步与发布**，不再出现“只打了包但官网 / 服务器 / GitHub Release 还停留在旧版本”的问题：
 

@@ -67,17 +67,33 @@ class GradeFlowTest {
         login("teacher", "teacher123")
         val model = model(); val data = model.state.data!!; val exam = data.exams.last(); val student = data.students.first()
         val values = exam.subjects.associate { it.key to if (it.key == "wl") "0" else "80" }
-        var saved = false
-        compose.runOnIdle { model.saveScores(exam, student, values) { saved = true } }
-        compose.waitUntil(30_000) { saved || model.state.error != null }
+        compose.onNodeWithTag("nav-1").performClick()
         compose.runOnIdle {
-            assertTrue(saved); assertNull(model.state.error)
+            model.beginScoreEdit(exam, student)
+            model.editScore("yw", "87.25")
+        }
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("score-editor").assertIsDisplayed()
+        compose.onNodeWithTag("score-yw").assertTextContains("87.25")
+        compose.runOnIdle {
+            values.forEach { (key, value) -> model.editScore(key, value) }
+            model.saveScores()
+        }
+        compose.waitUntil(30_000) { !model.state.loading }
+        compose.runOnIdle {
+            assertNull(model.state.scoreDraft)
+            assertFalse(model.state.scoreRefreshRequired)
+            assertNull(model.state.error)
             val record = model.state.data!!.students.first { it.id == student.id }.records[exam.id]!!
             assertEquals(0.0, record.subs["wl"]!!.value!!, .001)
             assertEquals(400.0, record.completeTotal(exam)!!, .001)
             assertNotNull(record.total.classRank)
         }
-        compose.runOnIdle { model.saveScores(exam, student, values + ("wl" to "101")) {} }
+        compose.runOnIdle {
+            model.beginScoreEdit(exam, model.state.data!!.students.first { it.id == student.id })
+            model.editScore("wl", "101")
+            model.saveScores()
+        }
         compose.runOnIdle { assertTrue(model.state.error!!.contains("物理")) }
     }
 }

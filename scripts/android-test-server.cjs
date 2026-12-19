@@ -5,6 +5,8 @@ const fixtures = path.join(root, '.tools', 'test-data');
 fs.mkdirSync(fixtures, { recursive: true });
 process.env.DATA_DIR = fs.mkdtempSync(path.join(fixtures, 'android-'));
 process.env.PORT = '34831';
+process.env.HOST = '127.0.0.1';
+process.env.AUTO_SYNC_APK = 'false';
 process.env.CF_TURNSTILE_SITEKEY = '';
 process.env.CF_TURNSTILE_SECRETKEY = '';
 const store = require(path.join(root, 'work/lib/store'));

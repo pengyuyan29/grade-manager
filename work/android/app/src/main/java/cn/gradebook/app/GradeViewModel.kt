@@ -10,6 +10,8 @@ import cn.gradebook.app.data.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -20,6 +22,9 @@ import java.io.IOException
 data class AppState(
     val user: User? = null, val data: Dataset? = null, val classes: List<SchoolClass> = emptyList(),
     val classId: Int? = null, val examId: Int? = null, val studentId: Int? = null, val scoreGroup: String = "total",
+    val analysisSubject: String? = null,
+    val scoreDraft: ScoreDraft? = null,
+    val scoreRefreshRequired: Boolean = false,
     val myAchievements: AchievementArchive? = null,
     val classAchievements: ClassAchievementOverview? = null,
     val studentArchives: Map<Int, AchievementArchive> = emptyMap(),
@@ -45,6 +50,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     private val store = SessionStore(application)
     private var token = store.token()
     private var loadJob: Job? = null
+    private var achievementJob: Job? = null
     private var updateCheckJob: Job? = null
     private var downloadJob: Job? = null
     private var lastSyncAtMs: Long = 0L
@@ -78,23 +84,32 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         else -> "数据读取失败，请重试"
     }
 
-    private fun fail(error: Exception) {
+    private suspend fun fail(error: Exception, afterScoreSave: Boolean = false) {
         if (error is CancellationException) throw error
+        currentCoroutineContext().ensureActive()
         if (error is ApiException && error.status == 401 && token != null) {
+            achievementJob?.cancel()
+            val message = if (afterScoreSave) "成绩已保存，请重新登录查看最新排名" else "登录已过期，请重新登录"
             token = null; store.clear()
             state = AppState(
-                error = "登录已过期，请重新登录",
                 availableUpdate = state.availableUpdate,
                 showUpdateDialog = state.showUpdateDialog,
                 downloadedApkPath = state.downloadedApkPath,
             )
             if (server.isNotBlank()) loadCaptcha()
-        } else state = state.copy(loading = false, error = errorMessage(error))
+            state = state.copy(error = message)
+        } else {
+            val message = if (afterScoreSave) {
+                "成绩已保存，当前仍为旧数据，请重试刷新。"
+            } else errorMessage(error)
+            state = state.copy(loading = false, error = message)
+        }
     }
 
     fun changeServer(input: String): Boolean {
         return try {
             val next = normalizeServer(input, allowLocalHttp = true)
+            achievementJob?.cancel()
             loadJob?.cancel(); store.clear(); store.server = next; server = next; token = null
             state = AppState(
                 availableUpdate = state.availableUpdate,
@@ -289,10 +304,17 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refresh() {
+        if (state.scoreDraft != null) return
         if (server.isBlank()) { state = state.copy(loading = false); return }
         if (token == null) { loadCaptcha(); return }
         loadJob?.cancel(); state = state.copy(loading = true, error = null)
-        loadJob = viewModelScope.launch { try { loadData() } catch (e: Exception) { fail(e) } }
+        loadJob = viewModelScope.launch {
+            try {
+                loadData()
+            } catch (e: Exception) {
+                fail(e, afterScoreSave = state.scoreRefreshRequired)
+            }
+        }
     }
 
     /**
@@ -300,7 +322,8 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
      * 若服务端新增了考试且用户之前正停留在最新场次，则自动切至最新考试并给出轻提示。
      */
     fun refreshOnForegroundIfStale(minIntervalMs: Long = 25_000L) {
-        if (server.isBlank() || token == null || state.loading || state.user == null || state.user?.mustChangePassword == true) return
+        if (server.isBlank() || token == null || state.loading || state.user == null ||
+            state.user?.mustChangePassword == true || state.scoreDraft != null) return
         val now = System.currentTimeMillis()
         if (now - lastSyncAtMs < minIntervalMs) return
         loadJob?.cancel()
@@ -310,7 +333,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 // 静默同步网络抖动不打断当前阅读；401 登录过期仍正常走 fail
-                if (e is ApiException && e.status == 401) fail(e)
+                if (e is ApiException && e.status == 401) fail(e, afterScoreSave = state.scoreRefreshRequired)
             }
         }
     }
@@ -330,14 +353,38 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     fun loadStudentAchievements(studentId: Int) {
         if (state.studentArchives.containsKey(studentId)) return
         val currentToken = token ?: return
-        if (server.isBlank()) return
+        val snapshot = state.data ?: return
+        val api = GradeApi(server)
+        if (!snapshot.user.isTeacher || snapshot.students.none { it.id == studentId }) return
         viewModelScope.launch {
             try {
-                val archive = withContext(Dispatchers.IO) { GradeApi(server).studentAchievements(currentToken, studentId) }
-                if (archive != null) {
+                val archive = withContext(Dispatchers.IO) { api.studentAchievements(currentToken, studentId) }
+                if (archive != null && token == currentToken && state.data === snapshot) {
                     state = state.copy(studentArchives = state.studentArchives + (studentId to archive))
                 }
-            } catch (_: Exception) { /* 单个学生成就拉取失败不阻断成绩浏览 */ }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+            }
+        }
+    }
+
+    private fun loadAchievements(api: GradeApi, currentToken: String, classId: Int?) {
+        achievementJob?.cancel()
+        val teacher = state.user?.isTeacher == true
+        if (teacher && classId == null) return
+        achievementJob = viewModelScope.launch {
+            try {
+                if (teacher) {
+                    val overview = withContext(Dispatchers.IO) { api.classAchievements(currentToken, requireNotNull(classId)) }
+                    state = state.copy(classAchievements = overview)
+                } else {
+                    val archive = withContext(Dispatchers.IO) { api.myAchievements(currentToken) }
+                    state = state.copy(myAchievements = archive)
+                }
+            } catch (e: Exception) {
+                // 成就服务暂不可用时保留同一账号、同一班级的上次结果。
+                if (e is CancellationException) throw e
+            }
         }
     }
 
@@ -346,50 +393,60 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         val api = GradeApi(server)
         val me = withContext(Dispatchers.IO) { api.request("/api/auth/me", currentToken) }
         val user = me.optJSONObject("user")?.let(::parseUser) ?: throw ApiException(401, "请重新登录")
-        if (user.mustChangePassword) { state = state.copy(user = user, loading = false, data = null); return }
+        if (user.mustChangePassword) {
+            achievementJob?.cancel()
+            state = state.copy(user = user, loading = false, data = null,
+                myAchievements = null, classAchievements = null, studentArchives = emptyMap())
+            return
+        }
         val bootstrap = withContext(Dispatchers.IO) { api.request("/api/bootstrap", currentToken) }
         val classes = parseClasses(bootstrap.optJSONArray("classes") ?: JSONArray())
         val selected = state.classId?.takeIf { id -> classes.any { it.id == id } } ?: classes.firstOrNull()?.id
-        val prevExams = state.data?.exams.orEmpty()
-        val prevLatestExamId = prevExams.lastOrNull()?.id
-        val wasViewingLatest = state.examId == null || state.examId == prevLatestExamId
         val data = withContext(Dispatchers.IO) { api.dataset(currentToken, selected) }
-        val myAch = if (!data.user.isTeacher) {
-            try { withContext(Dispatchers.IO) { api.myAchievements(currentToken) } } catch (_: Exception) { null }
-        } else null
-        val clsAch = if (data.user.isTeacher && selected != null) {
-            try { withContext(Dispatchers.IO) { api.classAchievements(currentToken, selected) } } catch (_: Exception) { null }
-        } else null
+        val sameClass = state.classId == selected && state.user?.id == data.user.id && state.user?.role == data.user.role
+        val prevExams = state.data?.exams.orEmpty()
+        val wasViewingLatest = state.examId == null || state.examId == prevExams.lastOrNull()?.id
         val savedEquip = store.equippedAchievement(accountKey(data.user))
         val newLatestExam = data.exams.lastOrNull()
         val hasNewExam = prevExams.isNotEmpty() && newLatestExam != null && prevExams.none { it.id == newLatestExam.id }
-        val resolvedExamId = if (hasNewExam && wasViewingLatest) {
+        val resolvedExamId = if (hasNewExam && wasViewingLatest && !state.scoreRefreshRequired) {
             newLatestExam?.id
         } else {
             state.examId?.takeIf { id -> data.exams.any { it.id == id } } ?: newLatestExam?.id
         }
+        val selectedExam = data.exams.find { it.id == resolvedExamId }
         lastSyncAtMs = System.currentTimeMillis()
         state = state.copy(
             user = data.user, data = data, classes = classes, classId = selected,
             examId = resolvedExamId,
+            scoreGroup = state.scoreGroup.takeIf { selectedExam?.hasGroup(it) == true } ?: "total",
+            analysisSubject = state.analysisSubject?.takeIf { key ->
+                sameClass && data.exams.any { exam -> exam.subjects.any { it.key == key } }
+            },
             studentId = state.studentId?.takeIf { id -> data.students.any { it.id == id } },
-            myAchievements = myAch,
-            classAchievements = clsAch,
-            studentArchives = emptyMap(),
+            myAchievements = state.myAchievements.takeIf { sameClass },
+            classAchievements = state.classAchievements.takeIf { sameClass },
+            studentArchives = if (sameClass && state.data == data) state.studentArchives else emptyMap(),
             equippedAchievementId = savedEquip,
             activeGuide = state.activeGuide ?: pendingGuide,
-            notice = if (silent && hasNewExam && newLatestExam != null) "已自动同步新考试「${newLatestExam.name}」" else state.notice,
-            loading = false, error = null,
+            notice = if (silent && hasNewExam) "已自动同步新考试「${newLatestExam.name}」" else state.notice,
+            loading = false, error = null, scoreRefreshRequired = false,
         )
+        loadAchievements(api, currentToken, selected)
     }
 
     fun selectClass(id: Int) {
-        if (id == state.classId) return
-        state = state.copy(classId = id, examId = null, studentId = null, data = null)
+        if (id == state.classId || state.scoreDraft != null) return
+        achievementJob?.cancel()
+        state = state.copy(
+            classId = id, examId = null, studentId = null, data = null, analysisSubject = null,
+            classAchievements = null, myAchievements = null, studentArchives = emptyMap(), scoreRefreshRequired = false,
+        )
         refresh()
     }
 
     fun selectExam(id: Int) {
+        if (state.scoreDraft != null) return
         val nextExam = state.data?.exams?.find { it.id == id }
         val nextGroup = if (nextExam != null && nextExam.hasGroup(state.scoreGroup)) state.scoreGroup else "total"
         state = state.copy(examId = id, scoreGroup = nextGroup)
@@ -398,12 +455,15 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     fun selectScoreGroup(group: String) {
         val exam = state.data?.exams?.find { it.id == state.examId }
         val resolved = if (exam == null || exam.hasGroup(group)) group else "total"
-        state = state.copy(scoreGroup = resolved)
+        state = state.copy(scoreGroup = resolved, analysisSubject = null)
     }
+
+    fun selectAnalysisSubject(key: String?) { state = state.copy(analysisSubject = key) }
 
     fun selectStudent(id: Int?) { state = state.copy(studentId = id) }
 
     fun logout() {
+        achievementJob?.cancel()
         loadJob?.cancel()
         val previousToken = token; val previousServer = server
         token = null; store.clear()
@@ -420,6 +480,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun changePassword(old: String, new: String, confirm: String, onSuccess: () -> Unit) {
         if (new.length < 6 || new != confirm || old == new) { state = state.copy(error = "新密码至少 6 位，与原密码不同，且两次输入一致"); return }
+        loadJob?.cancel()
         state = state.copy(loading = true, error = null)
         loadJob = viewModelScope.launch {
             try {
@@ -429,24 +490,51 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveScores(exam: Exam, student: Student, values: Map<String, String>, onSuccess: () -> Unit) {
-        if (state.user?.isTeacher != true || state.loading) return
-        val subs = JSONObject()
-        for (subject in exam.subjects) {
-            val text = values[subject.key].orEmpty().trim()
-            val value = text.takeIf { it.isNotEmpty() }?.toDoubleOrNull()
-            if (text.isNotEmpty() && (value == null || !value.isFinite() || value < 0 || value > subject.full)) {
-                state = state.copy(error = "${subject.name}请输入 0–${displayNumber(subject.full)} 之间的成绩"); return
-            }
-            subs.put(subject.key, value ?: JSONObject.NULL)
+    fun beginScoreEdit(exam: Exam, student: Student) {
+        if (state.user?.isTeacher != true || state.loading || state.scoreDraft != null) return
+        if (state.scoreRefreshRequired) {
+            refresh()
+            return
         }
+        val data = state.data ?: return
+        if (state.examId != exam.id || data.exams.none { it == exam } || data.students.none { it == student }) return
+        // 编辑期间固定考试与原始分数，避免后台刷新改变正在修改的记录。
+        loadJob?.cancel()
+        state = state.copy(scoreDraft = ScoreDraft(exam, student), error = null)
+    }
+
+    fun editScore(key: String, text: String) {
+        val draft = state.scoreDraft ?: return
+        if (!state.loading) state = state.copy(scoreDraft = draft.edit(key, text), error = null)
+    }
+
+    fun discardScoreDraft() {
+        if (!state.loading) state = state.copy(scoreDraft = null, error = null)
+    }
+
+    fun saveScores() {
+        val currentToken = token ?: return
+        val draft = state.scoreDraft ?: return
+        if (state.user?.isTeacher != true || state.loading || draft.changedCount == 0) return
+        draft.invalidSubject()?.let { subject ->
+            state = state.copy(error = "${subject.name}请输入 0–${subject.full.scoreInputText()} 之间的成绩")
+            return
+        }
+        val api = GradeApi(server)
         state = state.copy(loading = true, error = null)
         loadJob = viewModelScope.launch {
             try {
-                withContext(Dispatchers.IO) { GradeApi(server).request("/api/exams/${exam.id}/scores", token,
-                    JSONObject().put("rows", JSONArray().put(JSONObject().put("student_id", student.id).put("subs", subs)))) }
-                loadData(); state = state.copy(notice = "${student.name}的成绩已保存"); onSuccess()
-            } catch (e: Exception) { fail(e) }
+                withContext(Dispatchers.IO) {
+                    api.request("/api/exams/${draft.exam.id}/scores", currentToken, draft.requestBody())
+                }
+                // 收到服务器确认后结束编辑。后续重试只刷新成绩和排名。
+                state = state.copy(scoreDraft = null, scoreRefreshRequired = true)
+                loadData()
+                val action = if (draft.clearsRecord) "已清空" else "已保存"
+                state = state.copy(notice = "${draft.studentName}的成绩$action")
+            } catch (e: Exception) {
+                fail(e, afterScoreSave = state.scoreRefreshRequired)
+            }
         }
     }
 }

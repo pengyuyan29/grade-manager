@@ -119,15 +119,15 @@ test('本机缺失 APK 时自动 302 回退至 GitHub Release，并支持自动�
         body: `- 新增 GitHub 自动同步\nversionCode: 130\nSHA-256: ${sha}`,
         assets: [
           {
-            name: 'gradebook-1.3.0.apk',
-            browser_download_url: `http://127.0.0.1:${port}/assets/gradebook-1.3.0.apk`,
+            name: 'fixture-gradebook-1.3.0.apk',
+            browser_download_url: `http://127.0.0.1:${port}/assets/fixture-gradebook-1.3.0.apk`,
             size: fakeApk.length,
           },
         ],
       }));
       return;
     }
-    if (req.url === '/assets/gradebook-1.3.0.apk') {
+    if (req.url === '/assets/fixture-gradebook-1.3.0.apk') {
       res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': fakeApk.length });
       res.end(fakeApk);
       return;
@@ -154,11 +154,12 @@ test('本机缺失 APK 时自动 302 回退至 GitHub Release，并支持自动�
   const dlPort = dlSrv.address().port;
 
   try {
-    // 1. 本机没有 gradebook-1.3.0.apk，返回 302 回退到 GitHub Release 资产地址
-    const redirectRes = await fetch(`http://127.0.0.1:${dlPort}/downloads/gradebook-1.3.0.apk`, { redirect: 'manual' });
+    // 1. 本机没有 fixture-gradebook-1.3.0.apk，返回 302 回退到 GitHub Release 资产地址
+    const redirectRes = await fetch(`http://127.0.0.1:${dlPort}/downloads/fixture-gradebook-1.3.0.apk`, { redirect: 'manual' });
+    await redirectRes.body?.cancel();
     assert.equal(redirectRes.status, 302);
     assert.equal(redirectRes.headers.get('x-download-source'), 'github-fallback');
-    assert.equal(redirectRes.headers.get('location'), `http://127.0.0.1:${ghPort}/assets/gradebook-1.3.0.apk`);
+    assert.equal(redirectRes.headers.get('location'), `http://127.0.0.1:${ghPort}/assets/fixture-gradebook-1.3.0.apk`);
 
     // 2. 执行同步从 GitHub 拉取并校验 SHA-256 落盘到 DATA_DIR/downloads
     const syncRes = await githubRelease.syncApkFromGitHub({ force: true, throwOnError: true });
@@ -167,7 +168,7 @@ test('本机缺失 APK 时自动 302 回退至 GitHub Release，并支持自动�
     assert.equal(syncRes.manifest.sha256, sha);
 
     // 3. 再次下载时改为由本机服务器直接 200 输出
-    const localRes = await fetch(`http://127.0.0.1:${dlPort}/downloads/gradebook-1.3.0.apk`, { redirect: 'manual' });
+    const localRes = await fetch(`http://127.0.0.1:${dlPort}/downloads/fixture-gradebook-1.3.0.apk`, { redirect: 'manual' });
     assert.equal(localRes.status, 200);
     assert.equal(localRes.headers.get('x-download-source'), 'local-server');
     assert.deepEqual(Buffer.from(await localRes.arrayBuffer()), fakeApk);

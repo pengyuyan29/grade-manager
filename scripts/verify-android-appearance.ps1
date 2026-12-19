@@ -3,7 +3,7 @@ param([string]$Serial = 'emulator-5580', [string[]]$Layouts = @())
 $gradeAdb = Join-Path $env:ANDROID_HOME 'platform-tools/adb.exe'
 $gradeEvidence = Join-Path $gradeRoot 'docs/android-preview/appearance-tests'
 New-Item -ItemType Directory -Force -Path $gradeEvidence | Out-Null
-& $gradeAdb -s $Serial install -r (Join-Path $gradeRoot 'dist/android/gradebook-0.3.1-debug.apk')
+& $gradeAdb -s $Serial install -r (Join-Path $gradeRoot 'work/android/app/build/outputs/apk/debug/app-debug.apk')
 if ($LASTEXITCODE -ne 0) { throw 'Unable to install app' }
 & $gradeAdb -s $Serial install -r (Join-Path $gradeRoot 'work/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')
 if ($LASTEXITCODE -ne 0) { throw 'Unable to install tests' }

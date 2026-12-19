@@ -159,7 +159,7 @@ fun GradeApp(model: GradeViewModel) {
                                     pages.SaveableStateProvider("${state.user.id}-$current") {
                                         when (current) {
                                             0 -> HomeScreen(model, onScores = { tab = 1 }, onAnalysis = { tab = 2 }, onOpenAchievements = { openAchievements(null) })
-                                            1 -> ScoresScreen(model, onAnalyze = { student -> model.selectStudent(student.id); tab = 2 }, onOpenStudentAchievements = { sid -> openAchievements(sid) })
+                                            1 -> ScoresScreen(model, onAnalyze = { student -> model.selectStudent(student.id); model.selectAnalysisSubject(null); tab = 2 }, onOpenStudentAchievements = { sid -> openAchievements(sid) })
                                             2 -> AnalysisScreen(model)
                                             else -> ProfileScreen(model, onOpenAppearance = { showThemeSettings = true }, onOpenAchievements = { openAchievements(null) })
                                         }

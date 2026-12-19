@@ -152,8 +152,18 @@ if (Test-Path -LiteralPath $webAppJsPath) {
     $webAppJs = Read-Utf8 $webAppJsPath
     $webAppJs = [regex]::Replace($webAppJs, '(<small>)v[0-9]+\.[0-9]+\.[0-9]+( · 手机/平板自适应 · 自动检测更新</small>)', "`${1}v$versionName`${2}")
     $webAppJs = [regex]::Replace($webAppJs, '(<small>)v[0-9]+\.[0-9]+\.[0-9]+( 展示与安装</small>)', "`${1}v$versionName`${2}")
+    $webAppJs = [regex]::Replace($webAppJs, 'v[0-9]+\.[0-9]+\.[0-9]+ 正式版 · 支持手机与平板双端', "v$versionName 正式版 · 支持手机与平板双端")
+    $webAppJs = [regex]::Replace($webAppJs, "(sysUpdate\.currentVersion\) \|\| ')[0-9]+\.[0-9]+\.[0-9]+(')", "`${1}$versionName`${2}")
     Write-Utf8 $webAppJsPath $webAppJs
 }
+
+# 下载接口缺少字段时，页面使用本次构建的版本和路径。
+$downloadJsPath = Join-Path $root 'work/public/js/app-download.js'
+$downloadJs = Read-Utf8 $downloadJsPath
+$downloadJs = [regex]::Replace($downloadJs, "(info\.versionName \|\| ')[^']+(')", "`${1}$versionName`${2}")
+$downloadJs = [regex]::Replace($downloadJs, '(info\.versionCode \|\| )\d+', "`${1}$versionCode")
+$downloadJs = [regex]::Replace($downloadJs, '/downloads/gradebook-[0-9]+\.[0-9]+\.[0-9]+\.apk', "/downloads/$fileName")
+Write-Utf8 $downloadJsPath $downloadJs
 
 # 7. 同步 README.md 中示例安装包文件名
 $readmePath = Join-Path $root 'README.md'
@@ -162,5 +172,11 @@ if (Test-Path -LiteralPath $readmePath) {
     $readme = [regex]::Replace($readme, 'gradebook-[0-9]+\.[0-9]+\.[0-9]+\.apk', $fileName)
     Write-Utf8 $readmePath $readme
 }
+
+$androidReadmePath = Join-Path $root 'work/android/README.md'
+$androidReadme = Read-Utf8 $androidReadmePath
+$androidReadme = [regex]::Replace($androidReadme, '(# 成绩册 · Android \(v)[0-9]+\.[0-9]+\.[0-9]+(\))', "`${1}$versionName`${2}")
+$androidReadme = [regex]::Replace($androidReadme, 'gradebook-[0-9]+\.[0-9]+\.[0-9]+\.apk', $fileName)
+Write-Utf8 $androidReadmePath $androidReadme
 
 Write-Host "Synced all pages & metadata to v$versionName (versionCode=$versionCode, size=$sizeText)." -ForegroundColor Green

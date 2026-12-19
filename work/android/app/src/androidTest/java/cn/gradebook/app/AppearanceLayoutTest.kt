@@ -77,6 +77,33 @@ class AppearanceLayoutTest {
         compose.onNodeWithText("外观").performScrollTo().assertIsDisplayed()
         shot("profile")
     }
+    @Test fun studyScopeRankAndHeatmapFollowTheSelectedExam() {
+        start()
+        compose.onNodeWithTag("home-exam").performClick()
+        compose.onNode(hasText("九月月考") and hasAnyAncestor(isPopup())).performClick()
+        compose.runOnIdle {
+            assertEquals("九月月考", model().state.data!!.exams.find { it.id == model().state.examId }!!.name)
+            model().selectScoreGroup("science")
+        }
+        compose.onNodeWithTag("nav-2").performClick()
+        compose.onNodeWithText("个人 · 理科趋势").assertIsDisplayed()
+        compose.onNodeWithText("全部考试").performClick()
+        compose.onNodeWithText("本学期 · 高一上学期").performClick()
+        compose.onNodeWithText("年排").performClick()
+        shot("rank")
+        if (!layout.startsWith("expanded")) {
+            compose.onNodeWithTag("analysis-screen").performScrollToNode(hasTestTag("study-heatmap"))
+        }
+        compose.onNodeWithTag("study-heatmap").assertIsDisplayed()
+        shot("heatmap")
+        compose.onNodeWithContentDescription("期中考试 数学 ", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("数学 · 期中考试").assertIsDisplayed()
+        compose.onNodeWithText("选为本场").performClick()
+        compose.runOnIdle {
+            assertEquals(model().state.data!!.exams.last().id, model().state.examId)
+            assertEquals("science", model().state.scoreGroup)
+        }
+    }
     @Test fun appearancePreferencesPersist() {
         start()
         compose.onNodeWithTag("nav-3").performClick()
