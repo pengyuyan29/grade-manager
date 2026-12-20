@@ -21,18 +21,40 @@ import cn.gradebook.app.data.*
 import kotlin.math.abs
 
 @Composable
-internal fun HomeExamPicker(exams: List<Exam>, exam: Exam, onSelect: (Int) -> Unit) {
+internal fun ExamPicker(
+    exams: List<Exam>,
+    exam: Exam,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    tag: String? = null,
+    suffix: String? = null,
+) {
     var open by remember { mutableStateOf(false) }
-    Box {
+    val title = if (suffix.isNullOrBlank()) exam.name else "${exam.name} · $suffix"
+    Box(modifier) {
         Row(
-            Modifier.testTag("home-exam").clickable(onClickLabel = "切换考试") { open = true }.heightIn(min = 42.dp),
+            Modifier
+                .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+                .clickable(onClickLabel = "切换考试") { open = true }
+                .heightIn(min = 42.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(exam.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             Icon(Icons.Rounded.ExpandMore, null, Modifier.size(20.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            modifier = Modifier.heightIn(max = 360.dp),
+            shape = DesignShape.Control,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
             exams.asReversed().forEach { item ->
                 DropdownMenuItem(
                     text = {
@@ -47,6 +69,11 @@ internal fun HomeExamPicker(exams: List<Exam>, exam: Exam, onSelect: (Int) -> Un
             }
         }
     }
+}
+
+@Composable
+internal fun HomeExamPicker(exams: List<Exam>, exam: Exam, onSelect: (Int) -> Unit) {
+    ExamPicker(exams = exams, exam = exam, onSelect = onSelect, tag = "home-exam")
 }
 
 internal fun changeText(delta: Double): String = when {

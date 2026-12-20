@@ -392,35 +392,35 @@ private fun buildGuideSteps(mode: GuideMode): List<GuideStepSpec> = when (mode) 
     GuideMode.UPDATED -> listOf(
         GuideStepSpec(
             badge = "WHAT'S NEW · v${BuildConfig.VERSION_NAME}",
-            title = "打开你的考试回顾",
-            description = "点首页的「回顾」，选一场考试。翻页查看得分、名次变化、学科表现和相关成就。",
+            title = "首页概览与选考体验更清晰",
+            description = "首页移除重复分数卡片，圆环直接表示你的得分率并用刻度线标出同场班均；首页、成绩页与分析页统一通过标题下拉切换考试。",
             tips = listOf(
-                "左右滑动翻页，点击页码跳到指定章节",
-                "在书架切换阅读主题，下次打开可以接着读",
-            ),
-            icon = Icons.Rounded.AutoStories,
-            visualKind = 1,
-        ),
-        GuideStepSpec(
-            badge = "学年回顾",
-            title = "这一年，哪些科目更稳定",
-            description = "在书架切换到「学年回顾」，查看代表考试、首末场变化和各科平均得分率。",
-            tips = listOf(
-                "学年回顾只汇总老师当前开放的考试",
-                "回顾到期后，仍可在「成绩」页查询历史分数",
+                "点击考试标题即可快速切换场次，减少顶部冗余胶囊",
+                "总成绩、文科与理科改为单行分段切换",
             ),
             icon = Icons.Rounded.Insights,
             visualKind = 1,
         ),
         GuideStepSpec(
-            badge = "教师发布管理",
-            title = "选择场次和开放时间",
-            description = "教师可按学生预览回顾。点「发布管理」，勾选考试或选择整个学年，再设置主题和开放时间。",
+            badge = "学情热力图",
+            title = "单色阶梯与自适应列宽",
+            description = "学科热力图改用由浅到深的单色蓝阶梯，得分率高低一眼可辨，并随场次数量自动铺满卡片宽度。",
             tips = listOf(
-                "学生看到的是发布时保存的成绩快照",
-                "在「发布记录」中可以撤回回顾或再次开放",
+                "深色模式下同步采用高对比度蓝阶配色",
+                "点击色块即可查看单科明细并一键选为本场",
             ),
-            icon = Icons.Rounded.Event,
+            icon = Icons.Rounded.AutoStories,
+            visualKind = 2,
+        ),
+        GuideStepSpec(
+            badge = "细节打磨",
+            title = "字号提升与个人页精简",
+            description = "全端最小辅文字号提升至 11sp，纯展示元信息去掉按钮外框；「我的」页面统计栏新增最近班排或班级人数。",
+            tips = listOf(
+                "纯展示的学期、科数与场次改为普通文字，不再误导点击",
+                "可在「我的 → 外观」继续按需调节深浅色与减弱动效",
+            ),
+            icon = Icons.Rounded.CloudDone,
             visualKind = 3,
         ),
     )
@@ -527,7 +527,7 @@ fun OperationGuideOverlay(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = step.badge,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
                             color = NumberAccent,

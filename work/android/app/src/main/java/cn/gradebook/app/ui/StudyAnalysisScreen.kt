@@ -147,7 +147,7 @@ fun StudyTrendChart(
             ) {
                 listOf(top, (top + bottom) / 2, bottom).forEach {
                     Text(it.toInt().toString() + if (metric == "rate") "%" else "",
-                        style = TabularStyle, fontSize = 10.sp, color = secondary)
+                        style = TabularStyle, fontSize = 11.sp, color = secondary)
                 }
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
@@ -391,11 +391,15 @@ fun AnalysisScreen(model: GradeViewModel) {
         if (wholeClass) item { Distribution(data, exam, group) }
         item {
             PaperCard {
-                SectionTitle("${exam.short} · ${scoreGroupLabel(group)}表现")
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(exams.asReversed(), key = { it.id }) { e ->
-                        GlassFilterPill(e.short, selected = e.id == exam.id, onClick = { model.selectExam(e.id) })
-                    }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ExamPicker(
+                        exams = exams,
+                        exam = exam,
+                        onSelect = model::selectExam,
+                        modifier = Modifier.weight(1f),
+                        tag = "analysis-exam",
+                        suffix = "${scoreGroupLabel(group)}表现",
+                    )
                 }
                 if (exam.groupSubjects(group).size >= 3 && layout.dualPane) {
                     SubjectRadarOverview(data, exam, student?.id, group)
@@ -507,7 +511,6 @@ private fun Heatmap(
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     val light = MaterialTheme.colorScheme.surfaceVariant
     val dark = LocalAppearance.current.dark
-    val colors = SubjectColors
     var detail by remember(rows) { mutableStateOf<Pair<String, StudyPoint>?>(null) }
     val rowHeight = 44.dp
     PaperCard(Modifier.testTag("study-heatmap")) {
@@ -517,7 +520,7 @@ private fun Heatmap(
         }
         Text("点击色块查看单科明细，考试从新到旧排列。", color = textColor, fontSize = 11.sp)
         Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.width(54.dp)) {
+            Column(Modifier.width(52.dp)) {
                 Spacer(Modifier.height(30.dp))
                 rows.forEach { row ->
                     Box(Modifier.height(rowHeight), contentAlignment = Alignment.CenterStart) {
@@ -526,44 +529,53 @@ private fun Heatmap(
                     }
                 }
             }
-            LazyRow(Modifier.weight(1f)) {
-                items(exams.size, key = { exams[exams.lastIndex - it].id }) { i ->
-                    val index = exams.lastIndex - i
-                    val exam = exams[index]
-                    Column(Modifier.width(66.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.height(30.dp).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
-                            Text(exam.short, fontSize = 11.sp, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        rows.forEach { row ->
-                            val point = row.points[index]
-                            val rate = point.rate
-                            val color = if (rate == null) light else colors[bands[bandIndex(rate)].colorIndex]
-                            val label = when {
-                                point.full == null -> "未考"
-                                rate == null -> "—"
-                                else -> "${displayNumber(rate)}%"
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val colWidth = if (exams.isEmpty()) 68.dp else maxOf(68.dp, maxWidth / exams.size)
+                LazyRow(Modifier.fillMaxWidth()) {
+                    items(exams.size, key = { exams[exams.lastIndex - it].id }) { i ->
+                        val index = exams.lastIndex - i
+                        val exam = exams[index]
+                        Column(Modifier.width(colWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.height(30.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                                Text(exam.short, fontSize = 11.sp, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Box(
-                                Modifier.height(rowHeight).fillMaxWidth().padding(2.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (rate == null) light else color.copy(alpha = if (dark) .24f else .33f))
-                                    .semantics { contentDescription = "${exam.name} ${row.subject.name} $label" }
-                                    .clickable { detail = row.subject.name to point },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(label, style = TabularStyle, fontWeight = FontWeight.Medium,
-                                    fontSize = 12.sp, color = if (rate == null) textColor else MaterialTheme.colorScheme.onSurface)
+                            rows.forEach { row ->
+                                val point = row.points[index]
+                                val rate = point.rate
+                                val band = rate?.let(::bandIndex)
+                                val cellBg = if (band == null) light else heatmapCellBg(band, dark)
+                                val cellFg = if (band == null) textColor else heatmapCellFg(band, dark)
+                                val label = when {
+                                    point.full == null -> "未考"
+                                    rate == null -> "—"
+                                    else -> "${displayNumber(rate)}%"
+                                }
+                                Box(
+                                    Modifier.height(rowHeight).fillMaxWidth().padding(2.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(cellBg)
+                                        .semantics { contentDescription = "${exam.name} ${row.subject.name} $label" }
+                                        .clickable { detail = row.subject.name to point },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(label, style = TabularStyle, fontWeight = FontWeight.Medium,
+                                        fontSize = 12.sp, color = cellFg)
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            bands.forEach { (label, index) ->
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            bands.forEachIndexed { idx, band ->
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).background(colors[index], RoundedCornerShape(3.dp)))
-                    Text(label, fontSize = 10.sp, color = textColor)
+                    Box(Modifier.size(10.dp).background(heatmapCellBg(idx, dark), RoundedCornerShape(3.dp)))
+                    Text(band.shortLabel, fontSize = 11.sp, color = textColor, maxLines = 1)
                 }
             }
         }
@@ -607,10 +619,57 @@ private fun Heatmap(
     }
 }
 
-// 沿用网页班级分析的五档分界，热力图和分布共用颜色及边界。
-private data class Band(val label: String, val colorIndex: Int)
-private val bands = listOf(Band("<60%", 3), Band("60–<70%", 5), Band("70–<80%", 0),
-    Band("80–<90%", 1), Band("≥90%", 2))
+// 五档得分率采用与核心数字一致的单色蓝阶梯（由浅到深直观映射由低到高），兼顾浅/深色模式对比度。
+private data class Band(val label: String, val shortLabel: String)
+private val bands = listOf(
+    Band("<60%", "<60%"),
+    Band("60–<70%", "60–70"),
+    Band("70–<80%", "70–80"),
+    Band("80–<90%", "80–90"),
+    Band("≥90%", "≥90%"),
+)
+
+private fun heatmapCellBg(index: Int, dark: Boolean): Color = if (dark) {
+    when (index) {
+        0 -> Color(0xFF232D3B)
+        1 -> Color(0xFF29405C)
+        2 -> Color(0xFF325884)
+        3 -> Color(0xFF4374AC)
+        else -> Color(0xFF6FA9E8)
+    }
+} else {
+    when (index) {
+        0 -> Color(0xFFEDF2F8)
+        1 -> Color(0xFFD0E1F2)
+        2 -> Color(0xFF9EC0E5)
+        3 -> Color(0xFF4676AE)
+        else -> Color(0xFF254D80)
+    }
+}
+
+private fun heatmapCellFg(index: Int, dark: Boolean): Color = if (dark) {
+    if (index >= 4) Color(0xFF111827) else Color(0xFFF3F4F6)
+} else {
+    if (index >= 3) Color.White else Ink
+}
+
+private fun distributionBarColor(index: Int, dark: Boolean): Color = if (dark) {
+    when (index) {
+        0 -> Color(0xFF3D526B)
+        1 -> Color(0xFF4D6F99)
+        2 -> Color(0xFF608EC2)
+        3 -> Color(0xFF76A9DF)
+        else -> Color(0xFF8EC5FC)
+    }
+} else {
+    when (index) {
+        0 -> Color(0xFFC2D6EB)
+        1 -> Color(0xFF98BCE2)
+        2 -> Color(0xFF6A9AD0)
+        3 -> Color(0xFF4676AE)
+        else -> Color(0xFF254D80)
+    }
+}
 
 private fun bandIndex(rate: Double) = when {
     rate < 60 -> 0
@@ -622,6 +681,7 @@ private fun bandIndex(rate: Double) = when {
 
 @Composable
 private fun Distribution(data: Dataset, exam: Exam, group: String) {
+    val dark = LocalAppearance.current.dark
     val values = remember(data, exam, group) {
         data.completeGroupRecords(exam, group).mapNotNull { it.second.groupRate(exam, group) }
     }
@@ -642,7 +702,7 @@ private fun Distribution(data: Dataset, exam: Exam, group: String) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(band.label, Modifier.width(70.dp), fontSize = 12.sp, style = TabularStyle)
                     Box(Modifier.weight(1f)) {
-                        ProgressBar(counts[index] * 100.0 / values.size, SubjectColors[band.colorIndex])
+                        ProgressBar(counts[index] * 100.0 / values.size, distributionBarColor(index, dark))
                     }
                     Text("${counts[index]} 人", fontSize = 12.sp, style = TabularStyle)
                 }

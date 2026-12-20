@@ -356,21 +356,16 @@ fun IconTile(icon: ImageVector, color: Color = MaterialTheme.colorScheme.onSurfa
     }
 }
 
+/** 纯展示的元信息文字（场次、科目数、学期等）：不加底色与描边，避免被误认为可点击的按钮。 */
 @Composable
 fun Pill(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    val dark = LocalAppearance.current.dark
-    val bg = if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.055f)
-    val border = if (dark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.07f)
     Text(
         text = text,
         color = color,
-        fontSize = 11.sp,
+        style = TabularStyle,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier
-            .clip(DesignShape.Pill)
-            .background(bg, DesignShape.Pill)
-            .border(0.65.dp, border, DesignShape.Pill)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+        maxLines = 1,
     )
 }
 
@@ -517,7 +512,7 @@ fun TrendChart(
         Row(chartRowModifier) {
             Column(Modifier.width(30.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
                 listOf("100", "50", "0").forEach {
-                    Text(it, style = TabularStyle, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(it, style = TabularStyle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Canvas(Modifier.fillMaxSize().padding(vertical = 8.dp, horizontal = 8.dp)) {
@@ -625,7 +620,7 @@ fun TrendChart(
                         ) {
                             Text(
                                 text = name.take(5),
-                                fontSize = 9.sp,
+                                fontSize = 11.sp,
                                 fontWeight = if (isSel) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isSel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
@@ -650,14 +645,16 @@ private fun buildSmoothPath(points: List<Offset>): Path {
     return path
 }
 
-/** 极简环形得分率仪表环：为概览主卡提供左右视觉平衡与清晰进度感。 */
+/** 极简环形得分率仪表环：支持可选刻度线（benchmark: 0–100）标出同场班均位置。 */
 @Composable
 fun ScoreRingGauge(
     rate: Double?,
     modifier: Modifier = Modifier,
     size: Dp = 84.dp,
+    benchmark: Double? = null,
     centerValue: String = "",
     centerLabel: String = "",
+    centerColor: Color = NumberAccent,
 ) {
     val dark = LocalAppearance.current.dark
     val reduced = LocalAppearance.current.reduceMotion
@@ -668,9 +665,11 @@ fun ScoreRingGauge(
     )
     val track = if (dark) Color.White.copy(alpha = 0.09f) else Color.Black.copy(alpha = 0.07f)
     val strokeColor = NumberAccent
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val markerColor = if (dark) Color.White.copy(alpha = 0.88f) else Ink.copy(alpha = 0.72f)
 
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+        Canvas(Modifier.fillMaxSize().padding(6.dp)) {
             val strokeW = 7.dp.toPx()
             drawArc(
                 color = track,
@@ -688,6 +687,32 @@ fun ScoreRingGauge(
                     style = Stroke(width = strokeW, cap = StrokeCap.Round),
                 )
             }
+            if (benchmark != null && benchmark in 0.0..100.0) {
+                val angle = -PI / 2.0 + 2.0 * PI * (benchmark / 100.0)
+                val cx = this.size.width / 2f
+                val cy = this.size.height / 2f
+                val radius = minOf(cx, cy)
+                val cosA = cos(angle).toFloat()
+                val sinA = sin(angle).toFloat()
+                val inner = radius - strokeW / 2f - 2.dp.toPx()
+                val outer = radius + strokeW / 2f + 2.dp.toPx()
+                val p1 = Offset(cx + inner * cosA, cy + inner * sinA)
+                val p2 = Offset(cx + outer * cosA, cy + outer * sinA)
+                drawLine(
+                    color = surfaceColor,
+                    start = p1,
+                    end = p2,
+                    strokeWidth = 4.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = markerColor,
+                    start = p1,
+                    end = p2,
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (centerValue.isNotEmpty()) {
@@ -696,13 +721,13 @@ fun ScoreRingGauge(
                     style = TabularStyle,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = NumberAccent,
+                    color = centerColor,
                 )
             }
             if (centerLabel.isNotEmpty()) {
                 Text(
                     text = centerLabel,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -726,7 +751,7 @@ fun StatMiniStrip(items: List<Pair<String, String>>, modifier: Modifier = Modifi
         items.forEach { (label, value) ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(value, style = TabularStyle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = NumberAccent, maxLines = 1)
-                Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
     }
@@ -765,7 +790,7 @@ fun StackedDistributionBar(
             buckets.forEach { (label, count, color) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
-                    Text("$label $count", style = TabularStyle, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("$label $count", style = TabularStyle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -872,7 +897,7 @@ fun SubjectRadarChart(
             val ly = cy + (labelRadius * sin(angle)).toFloat()
             Text(
                 text = name.take(3),
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -916,7 +941,7 @@ fun MiniExamBarChart(
                 Text(
                     text = if (v != null) "${displayNumber(v, 0)}%" else "—",
                     style = TabularStyle,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontWeight = if (isLatest) FontWeight.Bold else FontWeight.Normal,
                     color = if (isLatest) NumberAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -942,7 +967,7 @@ fun MiniExamBarChart(
                 }
                 Text(
                     text = label.take(4),
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = if (isLatest) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

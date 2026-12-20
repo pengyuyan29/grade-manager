@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -212,15 +217,9 @@ private fun HomeHeroSummary(
             RecapEntry(onRecap)
         }
 
-        // 文理科成绩快捷切换对比条（仅在当前考试同时具备文科/理科组合时展示）
+        // 总成绩 / 文科 / 理科口径切换（分数与排名统一在下方摘要中展示，不再重复罗列）
         if (groups.size > 1) {
-            ScoreGroupCompareStrip(
-                data = data,
-                exam = exam,
-                studentId = if (teacher) null else data.students.firstOrNull()?.id,
-                selected = activeGroup,
-                onSelect = onSelectGroup,
-            )
+            ScoreGroupSelector(exam, activeGroup, onSelectGroup, fillWidth = true)
         }
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -276,20 +275,48 @@ private fun HomeHeroSummary(
                 }
             }
             val classRate = summary.classRate
-            ScoreRingGauge(
-                rate = classRate ?: rate,
-                size = 86.dp,
-                centerValue = when {
-                    teacher -> "${data.completeGroupRecords(exam, activeGroup).size}/${data.students.size}"
-                    classRate != null -> "${displayNumber(classRate)}%"
-                    else -> displayNumber(studentGroup?.value, 2)
-                },
-                centerLabel = when {
-                    teacher -> "完整人数"
-                    classRate != null -> "同场班均"
-                    else -> scoreGroupLabel(activeGroup)
-                },
-            )
+            if (teacher) {
+                val complete = data.completeGroupRecords(exam, activeGroup).size
+                val total = data.students.size
+                ScoreRingGauge(
+                    rate = if (total > 0) complete * 100.0 / total else null,
+                    size = 86.dp,
+                    centerValue = "$complete/$total",
+                    centerLabel = "完整人数",
+                )
+            } else if (rate != null && classRate != null) {
+                // 圆环表示我的得分率，刻度线标出同场班均，中心给出两者差距
+                val gap = rate - classRate
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    ScoreRingGauge(
+                        rate = rate,
+                        size = 84.dp,
+                        benchmark = classRate,
+                        centerValue = changeText(gap),
+                        centerLabel = "较班均",
+                        centerColor = if (gap >= 0) Green else CoralRed,
+                        modifier = Modifier.semantics {
+                            contentDescription = "我的得分率 ${displayNumber(rate)}%，刻度线为同场班均 ${displayNumber(classRate)}%"
+                        },
+                    )
+                    Text(
+                        text = "班均 ${displayNumber(classRate)}%",
+                        style = TabularStyle,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                ScoreRingGauge(
+                    rate = rate,
+                    size = 86.dp,
+                    centerValue = displayNumber(studentGroup?.value, 2),
+                    centerLabel = scoreGroupLabel(activeGroup),
+                )
+            }
         }
 
         GlassDivider()
@@ -336,94 +363,48 @@ private fun HomeMetricsRow(data: Dataset, exam: Exam, activeGroup: String) {
     }
 }
 
-/** 总成绩 / 文科 / 理科 快捷对比切换条：点击可即时切换总分、文科、理科口径。 */
+/**
+ * 总成绩 / 文科 / 理科 口径分段切换：与分析页“得分率 / 分数 / 班排 / 年排”同一套分段样式。
+ */
 @Composable
-fun ScoreGroupCompareStrip(
-    data: Dataset,
+fun ScoreGroupSelector(
     exam: Exam,
-    studentId: Int?,
     selected: String,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
 ) {
     val groups = exam.availableGroups()
     if (groups.size <= 1) return
-    val dark = LocalAppearance.current.dark
-    val teacherAll = data.user.isTeacher && studentId == null
-    val targetStudent = data.students.find { it.id == studentId } ?: data.students.firstOrNull()
-
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+            .testTag("score-group-selector")
+            .clip(DesignShape.Pill)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(3.dp)
+            .selectableGroup(),
+    ) {
         groups.forEach { key ->
-            val isSel = key == selected
-            val scoreVal = if (teacherAll) {
-                data.groupClassAverage(exam, key)
-            } else {
-                targetStudent?.records?.get(exam.id)?.groupScore(exam, key)?.value
-            }
-            val rankVal = if (teacherAll) null else targetStudent?.records?.get(exam.id)?.groupScore(exam, key)?.classRank
-            val bg = when {
-                isSel && dark -> Color(0xFF32343C)
-                isSel -> Color(0xFFFFFFFF)
-                dark -> Color.White.copy(alpha = 0.045f)
-                else -> Color.Black.copy(alpha = 0.032f)
-            }
-            val border = when {
-                isSel && dark -> Color.White.copy(alpha = 0.24f)
-                isSel -> Color.Black.copy(alpha = 0.08f)
-                else -> Color.Transparent
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .then(
-                        if (isSel) Modifier.shadow(
-                            elevation = if (dark) 5.dp else 4.dp,
-                            shape = DesignShape.Control,
-                            ambientColor = Color.Black.copy(alpha = if (dark) 0.34f else 0.09f),
-                            spotColor = Color.Black.copy(alpha = if (dark) 0.42f else 0.12f),
-                        ) else Modifier
-                    )
-                    .clip(DesignShape.Control)
-                    .background(bg, DesignShape.Control)
-                    .border(0.8.dp, border, DesignShape.Control)
-                    .clickable { onSelect(key) }
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            val active = key == selected
+            Box(
+                Modifier
+                    .then(if (fillWidth) Modifier.weight(1f) else Modifier.widthIn(min = 60.dp))
+                    .heightIn(min = 34.dp)
+                    .clip(DesignShape.Pill)
+                    .background(if (active) MaterialTheme.colorScheme.surface else Color.Transparent)
+                    .selectable(selected = active, role = Role.Tab, onClick = { onSelect(key) })
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        text = scoreGroupLabel(key),
-                        fontSize = 11.sp,
-                        fontWeight = if (isSel) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (isSel) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (rankVal != null) {
-                        Text("#$rankVal", style = TabularStyle, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
                 Text(
-                    text = displayNumber(scoreVal),
-                    style = TabularStyle,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = NumberAccent,
+                    text = scoreGroupLabel(key),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    color = if (active) NumberAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                 )
             }
-        }
-    }
-}
-
-@Composable
-fun ScoreGroupSelector(exam: Exam, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val groups = exam.availableGroups()
-    if (groups.size <= 1) return
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        groups.forEach { key ->
-            GlassFilterPill(
-                label = scoreGroupLabel(key),
-                selected = selected == key,
-                onClick = { onSelect(key) },
-            )
         }
     }
 }
@@ -454,7 +435,7 @@ private fun InCardExamRow(
         IconTile(Icons.Rounded.CalendarMonth, MaterialTheme.colorScheme.onSurfaceVariant, 36)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(exam.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -464,7 +445,7 @@ private fun InCardExamRow(
                 fontWeight = FontWeight.Bold,
                 color = if (rate == null) MaterialTheme.colorScheme.onSurfaceVariant else NumberAccent,
             )
-            Text(if (teacher) "班均" else "得分率", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (teacher) "班均" else "得分率", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -486,7 +467,7 @@ private fun ExamCard(exam: Exam, rate: Double?, teacher: Boolean, onClick: () ->
                 fontWeight = FontWeight.Bold,
                 color = if (rate == null) MaterialTheme.colorScheme.onSurfaceVariant else NumberAccent,
             )
-            Text(if (teacher) "班均得分率" else "得分率", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (teacher) "班均得分率" else "得分率", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -496,13 +477,48 @@ private fun ExamCard(exam: Exam, rate: Double?, teacher: Boolean, onClick: () ->
 fun ExamSelector(model: GradeViewModel) {
     val state = model.state
     val exams = state.data?.exams.orEmpty()
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        exams.asReversed().forEach { exam ->
-            GlassFilterPill(
-                label = exam.short,
-                selected = state.examId == exam.id,
-                onClick = { model.selectExam(exam.id) },
+    val current = exams.find { it.id == state.examId } ?: exams.lastOrNull() ?: return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .testTag("scores-exam")
+                .heightIn(min = 42.dp)
+                .cleanSurface(shape = DesignShape.Control)
+                .clickable(onClickLabel = "切换考试") { open = true }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.DateRange, null, Modifier.size(17.dp), tint = NumberAccent)
+            Text(
+                text = current.name,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp))
+        }
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            modifier = Modifier.heightIn(max = 360.dp),
+            shape = DesignShape.Control,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            exams.asReversed().forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(item.name, fontWeight = if (current.id == item.id) FontWeight.Bold else FontWeight.Normal)
+                            val subtitle = listOf(item.term, item.date).filter(String::isNotBlank).joinToString(" · ")
+                            if (subtitle.isNotEmpty()) Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    onClick = { open = false; model.selectExam(item.id) },
+                )
+            }
         }
     }
 }
@@ -707,13 +723,13 @@ fun ScoresScreen(
                                                 Text(displayNumber(sg?.value), style = TabularStyle, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = NumberAccent)
                                                 Text(
                                                     text = if (sg?.complete == true) "班排 ${sg.classRank ?: "—"} · 年排 ${sg.gradeRank ?: "—"}" else "成绩未齐",
-                                                    fontSize = 10.sp,
+                                                    fontSize = 11.sp,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
                                             }
                                         }
                                         if (exam.availableGroups().size > 1) {
-                                            ScoreGroupCompareStrip(data, exam, selectedStudent.id, activeGroup, model::selectScoreGroup)
+                                            ScoreGroupSelector(exam, activeGroup, model::selectScoreGroup, fillWidth = true)
                                         }
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             GlassSecondaryButton("个人分析", onClick = { onAnalyze(selectedStudent) }, modifier = Modifier.weight(1f))
@@ -762,21 +778,27 @@ fun ScoresScreen(
             }
         },
         compactContent = {
-            if (data != null && data.exams.isNotEmpty()) item { ExamSelector(model) }
-            if (exam != null && exam.availableGroups().size > 1) {
-                item { ScoreGroupSelector(exam, activeGroup, model::selectScoreGroup) }
-            }
             if (state.error != null) item { ErrorCard(state.error, model::refresh) }
             if (data == null || exam == null) {
                 item { if (state.error == null) EmptyCard(if (state.loading) "正在加载…" else "暂无考试记录") }
             } else {
                 item {
                     HeroGlassCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ExamPicker(
+                                exams = data.exams,
+                                exam = exam,
+                                onSelect = model::selectExam,
+                                modifier = Modifier.weight(1f),
+                                tag = "scores-exam",
+                                suffix = scoreGroupFullLabel(activeGroup),
+                            )
                             Pill("${exam.groupSubjects(activeGroup).size} 科")
                         }
                         Text("${exam.term} · ${exam.date.ifBlank { "日期未设置" }}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                        if (exam.availableGroups().size > 1) {
+                            ScoreGroupSelector(exam, activeGroup, model::selectScoreGroup, fillWidth = true)
+                        }
                         if (!teacher) {
                             val point = remember(data, exam, activeGroup) {
                                 data.studySeries(listOf(exam), null, activeGroup).single()
@@ -828,7 +850,7 @@ fun ScoresScreen(
                                 Text(displayNumber(sg?.value), style = TabularStyle, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 Text(
                                     text = if (sg?.complete == true) "班级第 ${sg.classRank ?: "—"} 名" else "成绩未齐",
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -901,7 +923,7 @@ fun ScoresScreen(
                 }
                 item {
                     if (exam.availableGroups().size > 1) {
-                        ScoreGroupCompareStrip(data!!, exam, student.id, activeGroup, model::selectScoreGroup)
+                        ScoreGroupSelector(exam, activeGroup, model::selectScoreGroup, fillWidth = true)
                     }
                 }
                 item {
@@ -941,14 +963,14 @@ private fun InCardStudentRow(student: Student, exam: Exam, groupKey: String = "t
         MonochromeAvatar(student.name.take(1), size = 36)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(student.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(student.sno, style = TabularStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            Text(student.sno, style = TabularStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         val sg = student.records[exam.id]?.groupScore(exam, groupKey)
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(displayNumber(sg?.value), style = TabularStyle, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = NumberAccent)
             Text(
                 text = if (sg?.complete == true) "第 ${sg.classRank ?: "—"} 名" else "未齐",
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -987,13 +1009,13 @@ internal fun SubjectBarItem(data: Dataset, exam: Exam, subject: Subject, student
         ProgressBar(value = pct, color = color, benchmark = benchmarkPct)
         if (avg != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("同场班均 ${displayNumber(avg)}", style = TabularStyle, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("同场班均 ${displayNumber(avg)}", style = TabularStyle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (diff != null) {
                     val up = diff >= 0
                     Text(
                         text = "较班均 ${if (up) "+" else "−"}${displayNumber(abs(diff))}",
                         style = TabularStyle,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = if (up) Green else CoralRed,
                     )
@@ -1052,7 +1074,7 @@ private fun RadarInsightRow(title: String, name: String, value: String, tone: Co
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(value, style = TabularStyle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = tone)
@@ -1141,6 +1163,18 @@ fun ProfileScreen(
     }
     val layout = LocalPageLayout.current
     val equipped = state.equippedAchievement
+    val latestRank = remember(state.data, user.isTeacher) {
+        if (user.isTeacher) null
+        else {
+            val student = state.data?.students?.firstOrNull()
+            state.data?.exams?.asReversed()?.firstNotNullOfOrNull { e ->
+                student?.records?.get(e.id)?.total?.classRank
+            }
+        }
+    }
+    val thirdMetricValue = if (user.isTeacher) (state.data?.students?.size ?: 0).toString() else latestRank?.toString() ?: "—"
+    val thirdMetricSuffix = if (user.isTeacher) "人" else if (latestRank != null) "名" else ""
+    val thirdMetricLabel = if (user.isTeacher) "班级人数" else "最近班排"
 
     BentoAdaptivePage(
         tag = "profile-screen",
@@ -1169,9 +1203,9 @@ fun ProfileScreen(
                 }
                 GlassDivider()
                 Row {
-                    Metric(state.data?.exams?.size?.toString() ?: "0", "考试记录", Modifier.weight(1f))
-                    Metric(state.classes.size.toString(), "所属班级", Modifier.weight(1f))
-                    Metric(user.roleName, "账号身份", Modifier.weight(1f))
+                    Metric(state.data?.exams?.size?.toString() ?: "0", "考试记录", Modifier.weight(1f), "场")
+                    Metric(state.classes.size.toString(), "所属班级", Modifier.weight(1f), "个")
+                    Metric(thirdMetricValue, thirdMetricLabel, Modifier.weight(1f), thirdMetricSuffix)
                 }
             }
             // 左中：炫彩成就殿堂入口卡（可随时进入切换佩戴徽章）
@@ -1239,7 +1273,6 @@ fun ProfileScreen(
                     SettingRow(
                         icon = Icons.Rounded.Explore,
                         label = "使用指引",
-                        value = "v${BuildConfig.VERSION_NAME}",
                         onClick = { model.reopenGuide() },
                     )
                     GlassDivider()
@@ -1290,7 +1323,7 @@ fun ProfileScreen(
                             IconTile(Icons.Rounded.School, MaterialTheme.colorScheme.onSurfaceVariant, 34)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(c.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Text("${c.school} · ${c.term}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${c.school} · ${c.term}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (active) Pill("当前")
                         }
@@ -1338,9 +1371,9 @@ fun ProfileScreen(
                     }
                     GlassDivider()
                     Row {
-                        Metric(state.data?.exams?.size?.toString() ?: "0", "考试记录", Modifier.weight(1f))
-                        Metric(state.classes.size.toString(), "所属班级", Modifier.weight(1f))
-                        Metric(user.roleName, "账号身份", Modifier.weight(1f))
+                        Metric(state.data?.exams?.size?.toString() ?: "0", "考试记录", Modifier.weight(1f), "场")
+                        Metric(state.classes.size.toString(), "所属班级", Modifier.weight(1f), "个")
+                        Metric(thirdMetricValue, thirdMetricLabel, Modifier.weight(1f), thirdMetricSuffix)
                     }
                 }
             }
@@ -1367,7 +1400,6 @@ fun ProfileScreen(
                     SettingRow(
                         icon = Icons.Rounded.Explore,
                         label = "使用指引",
-                        value = "v${BuildConfig.VERSION_NAME}",
                         onClick = { model.reopenGuide() },
                     )
                     GlassDivider()

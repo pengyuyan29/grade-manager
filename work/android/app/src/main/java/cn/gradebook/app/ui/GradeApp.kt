@@ -651,6 +651,8 @@ fun PageHeader(title: String, trailing: String? = null) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
-        if (!trailing.isNullOrBlank()) Pill(trailing)
+        if (!trailing.isNullOrBlank()) {
+            Text(trailing, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
     }
 }

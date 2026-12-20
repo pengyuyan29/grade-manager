@@ -224,7 +224,7 @@ fun EquippedAchievementBadge(
         Text(
             text = item.name,
             color = fx.textOnBadge,
-            fontSize = if (compact) 10.sp else 11.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.2.sp,
             maxLines = 1,
@@ -674,7 +674,7 @@ fun AchievementEntryCard(
                         Text(
                             text = archive.level.label,
                             color = Color.White,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .clip(DesignShape.Pill)
@@ -907,7 +907,7 @@ private fun StudentAchievementHallBody(
                     Text(
                         text = archive.level.label,
                         color = Color.White,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(DesignShape.Pill)
@@ -1051,14 +1051,14 @@ private fun AchievementWallCard(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = item.rarityLabel,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (item.unlocked) fx.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = "+${item.points}",
                 style = TabularStyle,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (item.unlocked) fx.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1082,7 +1082,7 @@ private fun AchievementWallCard(
         )
         Text(
             text = item.desc,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
             lineHeight = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1124,7 +1124,7 @@ private fun AchievementWallCard(
                 Text(
                     text = "进度 ${item.progress}%",
                     style = TabularStyle,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
@@ -1166,7 +1166,7 @@ private fun TeacherAchievementHallBody(
                                 Text(
                                     text = s.level.label,
                                     color = Color.White,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
                                         .clip(DesignShape.Pill)
@@ -1178,7 +1178,7 @@ private fun TeacherAchievementHallBody(
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${s.points}", style = TabularStyle, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = NumberAccent)
-                            Text("成就分", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("成就分", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -1198,10 +1198,10 @@ private fun TeacherAchievementHallBody(
                             AchievementShowcaseCrest(t.rarity, unlocked = t.unlocked > 0, size = 48.dp, achievementId = t.id)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(t.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${rarityLabelOf(t.rarity)} · ${t.unlocked}/${t.total} 人", fontSize = 10.sp, color = fx.primary)
+                                Text("${rarityLabelOf(t.rarity)} · ${t.unlocked}/${t.total} 人", fontSize = 11.sp, color = fx.primary)
                             }
                         }
-                        Text(t.desc, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                        Text(t.desc, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                         ProgressBar(t.rate.toDouble(), fx.primary)
                     }
                 }
