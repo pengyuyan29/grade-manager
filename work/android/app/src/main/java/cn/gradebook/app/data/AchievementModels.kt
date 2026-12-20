@@ -30,6 +30,8 @@ data class AchievementItem(
     val progress: Int = 0,
     val firstAt: String? = null,
     val expiresAfter: String? = null,
+    val starts: Set<Int> = emptySet(),
+    val ends: Set<Int> = emptySet(),
 ) {
     val isActive: Boolean get() = unlocked && status == "active"
     val rarityOrder: Int get() = rarityOrderOf(rarity)
@@ -156,6 +158,7 @@ fun parseAchievementArchive(root: JSONObject): AchievementArchive? {
     val items = obj.optJSONArray("items")?.objects().orEmpty().map { it ->
         val rarity = it.optString("rarity", "common")
         val unlocked = it.optBoolean("unlocked", false)
+        val history = it.optJSONArray("hist")?.objects().orEmpty()
         AchievementItem(
             id = it.optString("id"),
             name = it.optString("name"),
@@ -174,6 +177,8 @@ fun parseAchievementArchive(root: JSONObject): AchievementArchive? {
             progress = it.optInt("progress", if (unlocked) 100 else 0).coerceIn(0, 100),
             firstAt = if (it.isNull("firstAt")) null else it.optString("firstAt").ifBlank { null },
             expiresAfter = if (it.isNull("expiresAfter")) null else it.optString("expiresAfter").ifBlank { null },
+            starts = history.mapNotNull { h -> h.optInt("start_exam_id").takeIf { id -> id > 0 } }.toSet(),
+            ends = history.mapNotNull { h -> h.optInt("end_exam_id").takeIf { id -> id > 0 } }.toSet(),
         )
     }
     return AchievementArchive(

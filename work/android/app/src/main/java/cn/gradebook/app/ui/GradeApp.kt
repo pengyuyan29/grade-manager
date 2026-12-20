@@ -70,6 +70,7 @@ fun GradeApp(model: GradeViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showThemeSettings by rememberSaveable { mutableStateOf(false) }
     var showAchievementHall by rememberSaveable { mutableStateOf(false) }
+    var manageRecap by rememberSaveable(state.recapOpen) { mutableStateOf(false) }
     var achievementStudentId by rememberSaveable { mutableStateOf<Int?>(null) }
     var accountKey by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -80,8 +81,10 @@ fun GradeApp(model: GradeViewModel) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                model.resumeStudentRecap()
                 model.refreshOnForegroundIfStale()
             }
+            if (event == Lifecycle.Event.ON_STOP) model.pauseStudentRecap()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -128,6 +131,19 @@ fun GradeApp(model: GradeViewModel) {
                 val maxContentWidth = if (layout.dualPane) 1680.dp else 960.dp
 
                 CompositionLocalProvider(LocalPageLayout provides layout) {
+                    if (state.recapOpen && !showUpdate && activeGuide == null) {
+                        BackHandler { model.closeRecap() }
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                            if (manageRecap && state.user.isTeacher) {
+                                RecapPublishing(model, onClose = { manageRecap = false })
+                            } else {
+                                pages.SaveableStateProvider("recap-${state.user.id}-${state.classId}") {
+                                    RecapScreen(model, onClose = model::closeRecap, onManage = { manageRecap = true })
+                                }
+                            }
+                        }
+                        return@CompositionLocalProvider
+                    }
                     // 底层纯净画布与滚动页面：在 Pad 侧栏右侧严格居中，供上方高透玻璃实时折射采样
                     Box(
                         Modifier

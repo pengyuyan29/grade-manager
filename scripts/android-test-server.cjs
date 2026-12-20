@@ -28,6 +28,15 @@ const subjects = { yw: { name:'语文', full:150 }, sx: { name:'数学', full:15
   });
   require(path.join(root,'work/lib/rank')).recomputeExamSync(exam.id);
 });
+// 保留最新一场仅供成绩查询，用来验证回顾和普通成绩的可见范围。
+const {buildDataset} = require(path.join(root, 'work/lib/api'));
+const publications = require(path.join(root, 'work/lib/publications'));
+const snapshot = buildDataset(teacher, {class_id: classroom.id, exam_ids: store.all('exams').slice(0, 2).map(e => e.id)});
+delete snapshot.me;
+store.saveSync();
+publications.create(teacher, {
+  class_id: classroom.id, theme: 'cosmos', ends_at: new Date(Date.now() + 86400000).toISOString(),
+}, snapshot);
 store.saveSync();
 require(path.join(root,'work/server'));
 console.log('Android isolated fixture ready on port 34831');

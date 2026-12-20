@@ -377,7 +377,7 @@ function renderAuth(app) {
           ${S.authNotice ? `<p class="auth-notice" role="status">${esc(S.authNotice)}</p>` : ''}
           <a class="auth-app-banner" href="app.html">
             <span class="auth-app-icon" aria-hidden="true">${icon('smartphone')}</span>
-            <span class="auth-app-copy"><b>下载成绩册 Android 客户端</b><small>v1.3.0 · 手机/平板自适应 · 自动检测更新</small></span>
+            <span class="auth-app-copy"><b>下载成绩册 Android 客户端</b><small>v1.4.0 · 手机/平板自适应 · 自动检测更新</small></span>
             <span class="auth-app-go" aria-hidden="true">${icon('arrow')}</span>
           </a>
         </div>
@@ -600,7 +600,7 @@ function shellHtml(view, inner) {
       <nav class="app-nav" aria-label="主要功能">${groups.map(g => `<div class="app-nav-group"><span class="app-nav-label">${g}</span>${items.filter(x => navGroup(x.key) === g).map(navLink).join('')}</div>`).join('')}</nav>
       <a class="app-sidebar-download" href="app.html" target="_blank" rel="noopener">
         <span class="app-dl-icon" aria-hidden="true">${icon('smartphone')}</span>
-        <span class="app-dl-copy"><b>下载 Android App</b><small>v1.3.0 展示与安装</small></span>
+        <span class="app-dl-copy"><b>下载 Android App</b><small>v1.4.0 展示与安装</small></span>
       </a>
     </aside>
     <div class="app-main">
@@ -2239,7 +2239,7 @@ async function viewSafety() {
   </div>
   ${admin ? `
   <div class="card"><h3>系统版本与 GitHub 同步
-    <span class="tag">${sysUpdate && sysUpdate.hasUpdate ? `可升级 v${esc(sysUpdate.latestVersion)}` : `v${esc((sysUpdate && sysUpdate.currentVersion) || '1.3.0')}`}</span>
+    <span class="tag">${sysUpdate && sysUpdate.hasUpdate ? `可升级 v${esc(sysUpdate.latestVersion)}` : `v${esc((sysUpdate && sysUpdate.currentVersion) || '1.4.0')}`}</span>
     <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn small ghost" id="checkGhUpdate">检测 GitHub 更新</button>
       <button class="btn small ghost" id="syncGhApk">同步最新 APK 到本机</button>
@@ -2247,7 +2247,7 @@ async function viewSafety() {
     </div></h3>
     <p class="hint" style="margin-top:0">
       开源仓库：${sysUpdate && sysUpdate.githubRepo ? `<a href="${esc(sysUpdate.githubUrl)}" target="_blank" rel="noopener noreferrer">${esc(sysUpdate.githubRepo)}</a>` : '未配置（可通过环境变量 GITHUB_REPO 指定）'}
-      · 当前版本 <b>v${esc((sysUpdate && sysUpdate.currentVersion) || '1.3.0')}</b>
+      · 当前版本 <b>v${esc((sysUpdate && sysUpdate.currentVersion) || '1.4.0')}</b>
       ${sysUpdate && sysUpdate.latestVersion ? ` · GitHub 最新 <b>v${esc(sysUpdate.latestVersion)}</b>` : ''}
       · 安装包下载优先由本机服务器直出，本机缺失时自动回退 GitHub Release 并后台缓存。
     </p>
@@ -2299,7 +2299,7 @@ function viewMe() {
     <div class="card account-app-card">
       <div class="account-app-head">
         <span class="account-app-icon" aria-hidden="true">${icon('smartphone')}</span>
-        <div><h3>成绩册 Android 客户端</h3><p class="hint">v1.3.0 正式版 · 支持手机与平板双端、自动检测更新</p></div>
+        <div><h3>成绩册 Android 客户端</h3><p class="hint">v1.4.0 正式版 · 支持手机与平板双端、自动检测更新</p></div>
       </div>
       <a class="btn ghost" href="app.html" target="_blank" rel="noopener">查看展示页与下载</a>
     </div></div><div class="account-column"><div class="card"><h3>修改密码</h3>

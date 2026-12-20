@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,6 +29,10 @@ data class AppState(
     val myAchievements: AchievementArchive? = null,
     val classAchievements: ClassAchievementOverview? = null,
     val studentArchives: Map<Int, AchievementArchive> = emptyMap(),
+    val recapOpen: Boolean = false,
+    val recapData: RecapData? = null,
+    val recapLoading: Boolean = false,
+    val recapError: String? = null,
     val equippedAchievementId: String? = null,
     val availableUpdate: AppReleaseInfo? = null,
     val showUpdateDialog: Boolean = false,
@@ -51,6 +56,8 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     private var token = store.token()
     private var loadJob: Job? = null
     private var achievementJob: Job? = null
+    private var recapJob: Job? = null
+    private var recapExpiry: Job? = null
     private var updateCheckJob: Job? = null
     private var downloadJob: Job? = null
     private var lastSyncAtMs: Long = 0L
@@ -88,6 +95,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         if (error is CancellationException) throw error
         currentCoroutineContext().ensureActive()
         if (error is ApiException && error.status == 401 && token != null) {
+            closeRecap()
             achievementJob?.cancel()
             val message = if (afterScoreSave) "成绩已保存，请重新登录查看最新排名" else "登录已过期，请重新登录"
             token = null; store.clear()
@@ -102,13 +110,19 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
             val message = if (afterScoreSave) {
                 "成绩已保存，当前仍为旧数据，请重试刷新。"
             } else errorMessage(error)
-            state = state.copy(loading = false, error = message)
+            val teacherRecap = state.recapOpen && state.user?.isTeacher == true
+            state = state.copy(
+                loading = false, error = message,
+                recapLoading = if (teacherRecap) false else state.recapLoading,
+                recapError = if (teacherRecap) message else state.recapError,
+            )
         }
     }
 
     fun changeServer(input: String): Boolean {
         return try {
             val next = normalizeServer(input, allowLocalHttp = true)
+            closeRecap()
             achievementJob?.cancel()
             loadJob?.cancel(); store.clear(); store.server = next; server = next; token = null
             state = AppState(
@@ -340,6 +354,101 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun accountKey(user: User?): String = "${server}-${user?.id ?: 0}"
 
+    fun openRecap() {
+        val user = state.user ?: return
+        if (user.mustChangePassword || state.scoreDraft != null) return
+        state = state.copy(recapOpen = true)
+        if (user.isTeacher && state.data != null) {
+            state = state.copy(recapData = teacherRecapData(requireNotNull(state.data)))
+        } else refreshRecap()
+    }
+
+    fun closeRecap() {
+        recapJob?.cancel()
+        recapExpiry?.cancel()
+        if (state.recapOpen) state = state.copy(
+            recapOpen = false, recapData = null, recapLoading = false, recapError = null,
+        )
+    }
+
+    fun pauseStudentRecap() {
+        if (!state.recapOpen || state.user?.isTeacher == true) return
+        recapJob?.cancel()
+        recapJob = null
+        recapExpiry?.cancel()
+        state = state.copy(recapData = null, recapLoading = true)
+    }
+
+    fun resumeStudentRecap() {
+        if (state.recapOpen && state.user?.isTeacher == false && recapJob == null) refreshRecap()
+    }
+
+    fun refreshRecap() {
+        if (!state.recapOpen) return
+        val user = state.user ?: return
+        val currentToken = token ?: return
+        if (user.isTeacher) {
+            state = state.copy(recapLoading = true, recapError = null)
+            refresh()
+            return
+        }
+        val api = GradeApi(server)
+        recapJob?.cancel()
+        state = state.copy(recapLoading = true, recapError = null)
+        recapJob = viewModelScope.launch {
+            try {
+                while (state.recapOpen && currentToken == token) {
+                    val result = withContext(Dispatchers.IO) {
+                        parseRecapData(api.request("/api/recap/dataset", currentToken))
+                    }
+                    require(result.dataset.user.id == user.id) { "回顾与当前账号不匹配" }
+                    state = state.copy(recapData = result, recapLoading = false, recapError = null)
+                    // 定时核对撤回和新增场次。开放期结束时立即移除快照，即使网络请求还在等待。
+                    recapExpiry?.cancel()
+                    recapExpiry = result.expiresAt?.let { deadline ->
+                        viewModelScope.launch {
+                            delay((deadline - System.currentTimeMillis()).coerceAtLeast(1))
+                            state = state.copy(recapData = null)
+                            refreshRecap()
+                        }
+                    }
+                    delay(60_000)
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                currentCoroutineContext().ensureActive()
+                recapExpiry?.cancel()
+                if (e is ApiException && e.status == 401) fail(e)
+                else state = state.copy(recapData = null, recapLoading = false, recapError = errorMessage(e))
+            }
+        }
+    }
+
+    suspend fun requestPublication(path: String, body: JSONObject? = null): JSONObject {
+        val currentToken = token ?: throw CancellationException()
+        val classId = state.classId ?: throw IllegalArgumentException("请先选择班级")
+        require(state.user?.isTeacher == true && state.recapOpen) { "请先进入教师回顾" }
+        require(
+            if (body == null) path == "/api/publications?class_id=$classId" ||
+                path.matches(Regex("/api/publications/[0-9]+/preview"))
+            else (path == "/api/publications" && body.optInt("class_id") == classId) ||
+                path.matches(Regex("/api/publications/[0-9]+/revoke"))
+        ) { "发布请求与当前班级不匹配" }
+        val api = GradeApi(server)
+        fun checkSession() {
+            if (token != currentToken || state.classId != classId || !state.recapOpen) throw CancellationException()
+        }
+        return try {
+            val response = withContext(Dispatchers.IO) { api.request(path, currentToken, body) }
+            checkSession()
+            response
+        } catch (e: ApiException) {
+            checkSession()
+            if (e.status == 401) fail(e)
+            throw e
+        }
+    }
+
     fun equipAchievement(achievementId: String?) {
         val key = accountKey(state.user)
         store.setEquippedAchievement(key, achievementId)
@@ -394,6 +503,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         val me = withContext(Dispatchers.IO) { api.request("/api/auth/me", currentToken) }
         val user = me.optJSONObject("user")?.let(::parseUser) ?: throw ApiException(401, "请重新登录")
         if (user.mustChangePassword) {
+            closeRecap()
             achievementJob?.cancel()
             state = state.copy(user = user, loading = false, data = null,
                 myAchievements = null, classAchievements = null, studentArchives = emptyMap())
@@ -416,8 +526,12 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
         }
         val selectedExam = data.exams.find { it.id == resolvedExamId }
         lastSyncAtMs = System.currentTimeMillis()
+        if (!sameClass && state.data != null) closeRecap()
         state = state.copy(
             user = data.user, data = data, classes = classes, classId = selected,
+            recapData = if (state.recapOpen && data.user.isTeacher) teacherRecapData(data) else state.recapData,
+            recapLoading = if (data.user.isTeacher) false else state.recapLoading,
+            recapError = if (data.user.isTeacher) null else state.recapError,
             examId = resolvedExamId,
             scoreGroup = state.scoreGroup.takeIf { selectedExam?.hasGroup(it) == true } ?: "total",
             analysisSubject = state.analysisSubject?.takeIf { key ->
@@ -437,6 +551,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectClass(id: Int) {
         if (id == state.classId || state.scoreDraft != null) return
+        closeRecap()
         achievementJob?.cancel()
         state = state.copy(
             classId = id, examId = null, studentId = null, data = null, analysisSubject = null,
@@ -463,6 +578,7 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     fun selectStudent(id: Int?) { state = state.copy(studentId = id) }
 
     fun logout() {
+        closeRecap()
         achievementJob?.cancel()
         loadJob?.cancel()
         val previousToken = token; val previousServer = server

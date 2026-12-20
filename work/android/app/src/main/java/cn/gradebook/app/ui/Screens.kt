@@ -82,6 +82,7 @@ fun HomeScreen(
             if (state.error != null) ErrorCard(state.error, model::refresh)
             if (data == null || exam == null || insights == null) {
                 if (state.error == null) EmptyCard(if (state.loading) "正在加载…" else "暂无考试记录")
+                if (!state.loading) RecapEntry(model::openRecap)
             } else {
                 HomeHeroSummary(
                     data = data,
@@ -93,6 +94,7 @@ fun HomeScreen(
                     onOpenAchievements = onOpenAchievements,
                     summary = insights.summary,
                     onSelectExam = model::selectExam,
+                    onRecap = model::openRecap,
                 ) { model.selectExam(exam.id); onScores() }
                 // 左侧下半部卡片铺满剩余高度，内部列表独立滚动展示全部历次考试
                 BentoCard(Modifier.weight(1f)) {
@@ -128,6 +130,7 @@ fun HomeScreen(
             if (data == null || exam == null || insights == null) {
                 item {
                     if (state.error == null) EmptyCard(if (state.loading) "正在加载…" else "暂无考试记录")
+                    if (!state.loading) RecapEntry(model::openRecap)
                 }
             } else {
                 item {
@@ -141,6 +144,7 @@ fun HomeScreen(
                         onOpenAchievements = onOpenAchievements,
                         summary = insights.summary,
                         onSelectExam = model::selectExam,
+                        onRecap = model::openRecap,
                     ) { model.selectExam(exam.id); onScores() }
                 }
                 item { HomeInsights(insights, ::analyze) }
@@ -161,6 +165,19 @@ fun HomeScreen(
 }
 
 @Composable
+private fun RecapEntry(onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.testTag("open-recap"),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(Icons.Rounded.AutoStories, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(5.dp))
+        Text("回顾", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
 private fun HomeHeroSummary(
     data: Dataset,
     exam: Exam,
@@ -171,6 +188,7 @@ private fun HomeHeroSummary(
     onOpenAchievements: () -> Unit,
     summary: StudyPoint,
     onSelectExam: (Int) -> Unit,
+    onRecap: () -> Unit,
     onScores: () -> Unit,
 ) {
     val rate = summary.rate
@@ -191,7 +209,7 @@ private fun HomeHeroSummary(
                 }
                 HomeExamPicker(data.exams, exam, onSelectExam)
             }
-            Pill("${exam.groupSubjects(activeGroup).size} 科")
+            RecapEntry(onRecap)
         }
 
         // 文理科成绩快捷切换对比条（仅在当前考试同时具备文科/理科组合时展示）
@@ -1236,6 +1254,8 @@ fun ProfileScreen(
                         onClick = { model.checkAppUpdate(manual = true) },
                     )
                     GlassDivider()
+                    SettingRow(Icons.Rounded.AutoStories, "考试回顾与学年回顾", onClick = model::openRecap)
+                    GlassDivider()
                     SettingRow(Icons.Rounded.Language, "网页版") {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(model.server)))
                     }
@@ -1361,6 +1381,8 @@ fun ProfileScreen(
                         },
                         onClick = { model.checkAppUpdate(manual = true) },
                     )
+                    GlassDivider()
+                    SettingRow(Icons.Rounded.AutoStories, "考试回顾与学年回顾", onClick = model::openRecap)
                     GlassDivider()
                     SettingRow(Icons.Rounded.Language, "网页版") {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(model.server)))

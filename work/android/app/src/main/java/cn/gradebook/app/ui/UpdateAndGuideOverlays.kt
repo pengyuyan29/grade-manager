@@ -366,7 +366,18 @@ private fun buildGuideSteps(mode: GuideMode): List<GuideStepSpec> = when (mode) 
             visualKind = 2,
         ),
         GuideStepSpec(
-            badge = "STEP 04 · 实时同步与自动更新",
+            badge = "STEP 04 · 回顾书架",
+            title = "从一场考试读到一学年",
+            description = "点首页的「回顾」，或从「我的 → 考试回顾与学年回顾」进入书架。学生可以阅读老师当前开放的场次。",
+            tips = listOf(
+                "左右滑动翻页，点击页码选择章节",
+                "教师可以选择学生预览，进入「发布管理」按学年或场次开放回顾",
+            ),
+            icon = Icons.Rounded.AutoStories,
+            visualKind = 1,
+        ),
+        GuideStepSpec(
+            badge = "STEP 05 · 实时同步与自动更新",
             title = "直连官网数据，新版本自动提醒",
             description = "账号与网页端成绩管理系统实时互通，教师录入成绩后手机端下拉或点击刷新即刻同步；新版本发布时自动弹窗提醒升级。",
             tips = listOf(
@@ -381,35 +392,35 @@ private fun buildGuideSteps(mode: GuideMode): List<GuideStepSpec> = when (mode) 
     GuideMode.UPDATED -> listOf(
         GuideStepSpec(
             badge = "WHAT'S NEW · v${BuildConfig.VERSION_NAME}",
-            title = "升级至 v${BuildConfig.VERSION_NAME} 正式版",
-            description = "首页把得分、班级排名和年级排名放在一起，并显示与上次可比考试的变化。",
+            title = "打开你的考试回顾",
+            description = "点首页的「回顾」，选一场考试。翻页查看得分、名次变化、学科表现和相关成就。",
             tips = listOf(
-                "点考试名称切换场次，点学科表现查看单科趋势",
-                "两场满分不同时，可用得分率比较进退步",
+                "左右滑动翻页，点击页码跳到指定章节",
+                "在书架切换阅读主题，下次打开可以接着读",
+            ),
+            icon = Icons.Rounded.AutoStories,
+            visualKind = 1,
+        ),
+        GuideStepSpec(
+            badge = "学年回顾",
+            title = "这一年，哪些科目更稳定",
+            description = "在书架切换到「学年回顾」，查看代表考试、首末场变化和各科平均得分率。",
+            tips = listOf(
+                "学年回顾只汇总老师当前开放的考试",
+                "回顾到期后，仍可在「成绩」页查询历史分数",
             ),
             icon = Icons.Rounded.Insights,
             visualKind = 1,
         ),
         GuideStepSpec(
-            badge = "学情分析",
-            title = "按学期查看趋势与热力图",
-            description = "选择单场、学期、学年或全部考试。个人趋势可切换分数、得分率、班排和年排。",
+            badge = "教师发布管理",
+            title = "选择场次和开放时间",
+            description = "教师可按学生预览回顾。点「发布管理」，勾选考试或选择整个学年，再设置主题和开放时间。",
             tips = listOf(
-                "实线代表个人成绩，虚线显示同场班均",
-                "点击热力图色块查看该场成绩和排名",
+                "学生看到的是发布时保存的成绩快照",
+                "在「发布记录」中可以撤回回顾或再次开放",
             ),
-            icon = Icons.Rounded.BarChart,
-            visualKind = 1,
-        ),
-        GuideStepSpec(
-            badge = "教师录入",
-            title = "保留原始分数与编辑草稿",
-            description = "编辑时保留原始小数精度，旋转屏幕后可以继续录入。退出编辑或清空整场个人成绩前会提示确认。",
-            tips = listOf(
-                "留空表示未录入，零分会参与统计",
-                "保存成功后如果刷新失败，点重试获取最新排名",
-            ),
-            icon = Icons.Rounded.Edit,
+            icon = Icons.Rounded.Event,
             visualKind = 3,
         ),
     )

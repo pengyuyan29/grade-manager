@@ -63,6 +63,75 @@ class GradeFlowTest {
         compose.onNodeWithTag("home-screen").assertIsDisplayed()
         compose.runOnIdle { assertFalse(model().state.user!!.mustChangePassword) }
     }
+    private fun waitForTag(tag: String) {
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    }
+    @Test fun studentExamAndYearUseOnlyOpenSnapshots() {
+        compose.activity.getSharedPreferences("recap_progress", android.content.Context.MODE_PRIVATE).edit().clear().apply()
+        login("student", "student123")
+        compose.onNodeWithTag("open-recap").performClick()
+        waitForTag("recap-book-0")
+        compose.onNodeWithTag("recap-manage").assertDoesNotExist()
+        compose.runOnIdle {
+            val state = model().state
+            val data = state.data!!
+            val recap = state.recapData!!
+            assertEquals(3, data.exams.size)
+            val expected = data.exams.take(2).map { it.id }
+            assertEquals(expected, recap.dataset.exams.map { it.id })
+            val library = recap.library(data.students.single().id)
+            assertEquals(expected, library.years.single().examIds)
+            assertEquals("cosmos", library.exams.first().theme)
+        }
+        compose.onNodeWithTag("recap-exams").assertIsSelected()
+        screenshot("08-exam-library")
+        compose.onNodeWithTag("recap-book-0").performClick()
+        compose.onNodeWithTag("recap-reader").assertIsDisplayed()
+        compose.onNodeWithTag("recap-next").performClick()
+        screenshot("09-exam-reader")
+        compose.onNodeWithTag("recap-back").performClick()
+        compose.onNodeWithTag("recap-years").performClick()
+        compose.onNodeWithTag("recap-years").assertIsSelected()
+        compose.onNodeWithTag("recap-book-0").performClick()
+        compose.onNodeWithTag("recap-reader").assertIsDisplayed()
+        screenshot("10-year-reader")
+        compose.activityRule.scenario.recreate()
+        waitForTag("recap-reader")
+        compose.onNodeWithTag("recap-close").performClick()
+        compose.onNodeWithTag("home-screen").assertIsDisplayed()
+        compose.runOnIdle { assertNull(model().state.recapData) }
+    }
+    @Test fun teacherPublishesAndRevokesLatestExamInFixture() {
+        login("teacher", "teacher123")
+        compose.onNodeWithTag("open-recap").performClick()
+        compose.onNodeWithTag("recap-student").assertIsDisplayed()
+        compose.onNodeWithTag("recap-manage").performClick()
+        compose.onNodeWithTag("recap-publishing").assertIsDisplayed()
+        screenshot("11-publishing")
+        compose.onNodeWithTag("recap-publish").performClick()
+        compose.onNodeWithText("保存快照并发布").performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("撤回").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText("预览留档")[0].performClick()
+        waitForTag("recap-book-0")
+        compose.onNodeWithText("发布留档").assertIsDisplayed()
+        compose.onNodeWithTag("recap-manage").assertDoesNotExist()
+        compose.onNodeWithTag("recap-book-1").assertDoesNotExist()
+        compose.onNodeWithTag("recap-close").performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("撤回").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText("撤回")[0].performClick()
+        compose.onNodeWithText("确认撤回").performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("已撤回 · 第", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("返回回顾书架").performClick()
+        compose.onNodeWithTag("recap-screen").assertIsDisplayed()
+        compose.onNodeWithTag("recap-close").performClick()
+        compose.onNodeWithTag("home-screen").assertIsDisplayed()
+    }
     @Test fun teacherSaveRecomputesAndZeroRemainsValid() {
         login("teacher", "teacher123")
         val model = model(); val data = model.state.data!!; val exam = data.exams.last(); val student = data.students.first()
