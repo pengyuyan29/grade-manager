@@ -650,7 +650,7 @@ fun PageHeader(title: String, trailing: String? = null) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+        Text(title, Modifier.weight(1f).marqueeTitle(), style = MaterialTheme.typography.headlineLarge, maxLines = 1, softWrap = false)
         if (!trailing.isNullOrBlank()) {
             Text(trailing, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }

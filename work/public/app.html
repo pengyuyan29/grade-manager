@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="成绩册 Android 客户端 v1.4.1 官方展示与下载页：纯无色高透液态玻璃视觉、手机与平板双栏 Bento 布局、文理科多维分析、考试回顾、学年回顾、炫彩成就徽章与双源自动更新。">
+<meta name="description" content="成绩册 Android 客户端 v1.4.2 官方展示与下载页：纯无色高透液态玻璃视觉、手机与平板双栏 Bento 布局、文理科多维分析、考试回顾、学年回顾、炫彩成就徽章与双源自动更新。">
 <meta name="theme-color" content="#f5f5f7">
 <title>成绩册 App · 官方下载与展示</title>
 <link rel="stylesheet" href="fonts/misans.css">
@@ -38,9 +38,9 @@
 
       <div class="nav-actions">
         <a class="nav-ghost" href="/">网页端登录</a>
-        <a class="nav-cta" id="navDownloadBtn" href="/downloads/gradebook-1.4.1.apk" download>
+        <a class="nav-cta" id="navDownloadBtn" href="/downloads/gradebook-1.4.2.apk" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          <span>下载 <em id="navVer">v1.4.1</em></span>
+          <span>下载 <em id="navVer">v1.4.2</em></span>
         </a>
       </div>
     </div>
@@ -52,9 +52,9 @@
       <div class="hero-copy">
         <div class="release-pill">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span id="heroVersionTag">v1.4.1 正式版</span>
+          <span id="heroVersionTag">v1.4.2 正式版</span>
           <span class="pill-sep" aria-hidden="true">·</span>
-          <span id="heroDateTag">2026-12-20</span>
+          <span id="heroDateTag">2026-12-23</span>
         </div>
 
         <h1>
@@ -67,7 +67,7 @@
         </p>
 
         <div class="hero-cta-row">
-          <a class="btn-download" id="heroDownloadBtn" href="/downloads/gradebook-1.4.1.apk" download>
+          <a class="btn-download" id="heroDownloadBtn" href="/downloads/gradebook-1.4.2.apk" download>
             <span class="btn-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3v13m-5-5 5 5 5-5"/>
@@ -76,7 +76,7 @@
             </span>
             <span class="btn-text">
               <strong>立即下载 Android 安装包</strong>
-              <small id="heroDownloadMeta">v1.4.1 (Build 141) · 1.6 MB · 本机优先 · GitHub 兜底</small>
+              <small id="heroDownloadMeta">v1.4.2 (Build 142) · 1.6 MB · 本机优先 · GitHub 兜底</small>
             </span>
           </a>
 
@@ -96,7 +96,7 @@
         <dl class="spec-strip">
           <div>
             <dt>当前版本</dt>
-            <dd id="specVersion">v1.4.1 (141)</dd>
+            <dd id="specVersion">v1.4.2 (142)</dd>
           </div>
           <div>
             <dt>安装包体积</dt>
@@ -318,18 +318,19 @@
         <div class="glass-panel">
           <div class="panel-head">
             <span class="eyebrow">WHAT'S NEW</span>
-            <h3><span id="changelogVersion">v1.4.1</span> 更新内容</h3>
+            <h3><span id="changelogVersion">v1.4.2</span> 更新内容</h3>
           </div>
           <ul class="changelog-list" id="changelogList">
-            <li>精简首页概览卡片：合并重复的分数/排名小卡片为单行口径切换，学生端圆环改显个人得分率并以刻度线标出同场班均及差值</li>
-            <li>统一首页、成绩页与分析页的选考试交互为标题下拉菜单，纯展示的学期/科数/场次改为普通次要文字，不再与可点击按钮混淆</li>
-            <li>学科热力图与班级分布条改用五档单色蓝阶梯（浅色由浅到深、深色由暗到亮），按考试场次自适应列宽铺满卡片</li>
-            <li>将全端辅文最小字号统一提升至 11sp，并将「我的」统计栏重复的身份信息替换为最近班排（学生）或班级人数（教师）</li>
+            <li>全端长考试标题与页面标题统一改为单行自动横向滚动（marquee），不再换行撑高布局，并尊重「减少动态效果」设置</li>
+            <li>新增「玻璃不透明度（5%~90%）」与「模糊柔焦强度（20%~240%）」实时调节滑块及预览条，支持一键恢复默认</li>
+            <li>更新弹窗、操作指引与外观设置浮层改为高遮罩磨砂玻璃（Frosted Matte），彻底消除背景透字干扰</li>
+            <li>重构成就殿堂为精致的移动端 3 列正方形大徽章方格（点击展开大勋章详情与佩戴），并显著放大方格内徽章占比</li>
+            <li>将名字后方的佩戴徽章改为纯图标动态闪光小徽章（按稀有度雕刻微型纹章 + 全息扫光 + 微星芒），不再显示汉字胶囊</li>
           </ul>
           <div class="checksum-box">
             <div class="checksum-meta">
               <span>安装包校验 (SHA-256)</span>
-              <code id="sha256Text">AE41E0A299DC64875BCCF9B53319E8EFC9C9DF090B8B737401B46ECAC434541F</code>
+              <code id="sha256Text">7FF7410A9B08D2041C2BD913BED619ED82D16BA55C0448424F5A8A6706254EC4</code>
             </div>
             <button type="button" class="copy-btn" id="copyShaBtn">复制校验码</button>
           </div>
@@ -345,7 +346,7 @@
               <span class="step-num">01</span>
               <div>
                 <strong>下载官方安装包</strong>
-                <p>点击上方下载按钮获取 <code id="installFileName">gradebook-1.4.1.apk</code>（优先本机服务器直出，缺失时自动切换 GitHub Release 源）；如在微信内打开，请点击右上角「在浏览器中打开」。</p>
+                <p>点击上方下载按钮获取 <code id="installFileName">gradebook-1.4.2.apk</code>（优先本机服务器直出，缺失时自动切换 GitHub Release 源）；如在微信内打开，请点击右上角「在浏览器中打开」。</p>
               </div>
             </li>
             <li>

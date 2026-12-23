@@ -79,7 +79,7 @@ fun AppUpdateOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.34f else 0.18f))
+            .background(Color.Black.copy(alpha = if (dark) 0.48f else 0.28f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -89,20 +89,12 @@ fun AppUpdateOverlay(
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val surfaceMod = if (backdrop != null) {
-            Modifier.clearLiquidGlass(
-                backdrop = backdrop,
-                shape = DesignShape.Panel,
-                cornerRadius = 30.dp,
-                blurRadius = 4.0.dp,
-                rimWidth = 18.dp,
-                tintAlphaLight = 0.30f,
-                tintAlphaDark = 0.38f,
-                elevation = 22.dp,
-            )
-        } else {
-            Modifier.cleanSurface(shape = DesignShape.Panel)
-        }
+        val surfaceMod = Modifier.frostedGlass(
+            backdrop = backdrop,
+            shape = DesignShape.Panel,
+            blurRadius = 24.dp,
+            elevation = 22.dp,
+        )
 
         Column(
             modifier = Modifier
@@ -392,36 +384,25 @@ private fun buildGuideSteps(mode: GuideMode): List<GuideStepSpec> = when (mode) 
     GuideMode.UPDATED -> listOf(
         GuideStepSpec(
             badge = "WHAT'S NEW · v${BuildConfig.VERSION_NAME}",
-            title = "首页概览与选考体验更清晰",
-            description = "首页移除重复分数卡片，圆环直接表示你的得分率并用刻度线标出同场班均；首页、成绩页与分析页统一通过标题下拉切换考试。",
+            title = "磨砂弹窗与玻璃透明度自由调节",
+            description = "更新与指引弹窗升级为高可读磨砂玻璃；前往「我的 → 外观」可实时拖动滑块调节导航胶囊的不透明度与模糊柔焦强度。",
             tips = listOf(
-                "点击考试标题即可快速切换场次，减少顶部冗余胶囊",
-                "总成绩、文科与理科改为单行分段切换",
+                "长考试标题改为单行自动横向滚动，不再换行撑高卡片",
+                "外观设置内支持一键恢复默认玻璃风格",
             ),
-            icon = Icons.Rounded.Insights,
-            visualKind = 1,
+            icon = Icons.Rounded.Contrast,
+            visualKind = 0,
         ),
         GuideStepSpec(
-            badge = "学情热力图",
-            title = "单色阶梯与自适应列宽",
-            description = "学科热力图改用由浅到深的单色蓝阶梯，得分率高低一眼可辨，并随场次数量自动铺满卡片宽度。",
+            badge = "成就殿堂升级",
+            title = "正方形大徽章与闪光小图标",
+            description = "成就殿堂升级为精致的 3 列正方形大徽章方格，点击即可展开详情与佩戴；名字后方改用纯图标动态闪光小徽章。",
             tips = listOf(
-                "深色模式下同步采用高对比度蓝阶配色",
-                "点击色块即可查看单科明细并一键选为本场",
+                "手机端一排展示 3 枚正方形大徽章，画面饱满精致",
+                "点击姓名旁的闪光小徽章即可随时切换佩戴",
             ),
-            icon = Icons.Rounded.AutoStories,
+            icon = Icons.Rounded.EmojiEvents,
             visualKind = 2,
-        ),
-        GuideStepSpec(
-            badge = "细节打磨",
-            title = "字号提升与个人页精简",
-            description = "全端最小辅文字号提升至 11sp，纯展示元信息去掉按钮外框；「我的」页面统计栏新增最近班排或班级人数。",
-            tips = listOf(
-                "纯展示的学期、科数与场次改为普通文字，不再误导点击",
-                "可在「我的 → 外观」继续按需调节深浅色与减弱动效",
-            ),
-            icon = Icons.Rounded.CloudDone,
-            visualKind = 3,
         ),
     )
 }
@@ -446,7 +427,7 @@ fun OperationGuideOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (dark) 0.36f else 0.18f))
+            .background(Color.Black.copy(alpha = if (dark) 0.48f else 0.28f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -462,14 +443,10 @@ fun OperationGuideOverlay(
                 .fillMaxWidth()
                 .heightIn(max = 660.dp)
                 .testTag("operation-guide")
-                .clearLiquidGlass(
+                .frostedGlass(
                     backdrop = backdrop,
                     shape = DesignShape.Panel,
-                    cornerRadius = 30.dp,
-                    blurRadius = 4.0.dp,
-                    rimWidth = 18.dp,
-                    tintAlphaLight = 0.32f,
-                    tintAlphaDark = 0.40f,
+                    blurRadius = 24.dp,
                     elevation = 22.dp,
                 )
                 .padding(24.dp),

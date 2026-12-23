@@ -1,29 +1,29 @@
 {
     "platform":  "android",
     "appName":  "成绩册",
-    "versionName":  "1.4.1",
-    "versionCode":  141,
+    "versionName":  "1.4.2",
+    "versionCode":  142,
     "minSupportedCode":  1,
     "forceUpdate":  false,
-    "releasedAt":  "2026-12-20",
-    "fileName":  "gradebook-1.4.1.apk",
-    "downloadUrl":  "/downloads/gradebook-1.4.1.apk",
-    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.4.1/gradebook-1.4.1.apk",
+    "releasedAt":  "2026-12-23",
+    "fileName":  "gradebook-1.4.2.apk",
+    "downloadUrl":  "/downloads/gradebook-1.4.2.apk",
+    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.4.2/gradebook-1.4.2.apk",
     "githubReleaseUrl":  "https://github.com/pengyuyan29/grade-manager/releases/latest",
     "pageUrl":  "/app.html",
-    "sha256":  "AE41E0A299DC64875BCCF9B53319E8EFC9C9DF090B8B737401B46ECAC434541F",
-    "sizeBytes":  1678405,
+    "sha256":  "7FF7410A9B08D2041C2BD913BED619ED82D16BA55C0448424F5A8A6706254EC4",
+    "sizeBytes":  1694795,
     "minAndroid":  "Android 8.0+",
     "highlights":  [
-                       "首页概览精简去重，圆环直显个人得分率与班均刻度线",
-                       "首页、成绩页与分析页统一标题下拉切换考试",
-                       "学科热力图改用单色蓝阶梯并自适应铺满宽度",
-                       "全端最小字号提升至 11sp，优化「我的」统计与展示层级"
+                       "长考试标题与页面标题改为单行自动横向滚动，不再换行撑高卡片",
+                       "更新弹窗、操作指引与外观设置升级为高可读磨砂玻璃，新增玻璃不透明度与模糊强度滑块调节",
+                       "成就殿堂升级为精致的 3 列正方形大徽章方格，名字后方改用纯图标动态闪光小徽章"
                    ],
     "changelog":  [
-                      "精简首页概览卡片：合并重复的分数/排名小卡片为单行口径切换，学生端圆环改显个人得分率并以刻度线标出同场班均及差值",
-                      "统一首页、成绩页与分析页的选考试交互为标题下拉菜单，纯展示的学期/科数/场次改为普通次要文字，不再与可点击按钮混淆",
-                      "学科热力图与班级分布条改用五档单色蓝阶梯（浅色由浅到深、深色由暗到亮），按考试场次自适应列宽铺满卡片",
-                      "将全端辅文最小字号统一提升至 11sp，并将「我的」统计栏重复的身份信息替换为最近班排（学生）或班级人数（教师）"
+                      "全端长考试标题与页面标题统一改为单行自动横向滚动（marquee），不再换行撑高布局，并尊重「减少动态效果」设置",
+                      "新增「玻璃不透明度（5%~90%）」与「模糊柔焦强度（20%~240%）」实时调节滑块及预览条，支持一键恢复默认",
+                      "更新弹窗、操作指引与外观设置浮层改为高遮罩磨砂玻璃（Frosted Matte），彻底消除背景透字干扰",
+                      "重构成就殿堂为精致的移动端 3 列正方形大徽章方格（点击展开大勋章详情与佩戴），并显著放大方格内徽章占比",
+                      "将名字后方的佩戴徽章改为纯图标动态闪光小徽章（按稀有度雕刻微型纹章 + 全息扫光 + 微星芒），不再显示汉字胶囊"
                   ]
 }

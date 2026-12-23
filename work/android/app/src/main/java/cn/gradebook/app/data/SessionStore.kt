@@ -31,6 +31,12 @@ class SessionStore(context: Context) {
     var reduceMotion: Boolean
         get() = prefs.getBoolean("reduceMotion", false)
         set(value) { prefs.edit().putBoolean("reduceMotion", value).apply() }
+    var glassOpacity: Float
+        get() = prefs.getFloat("glass_opacity", 0.25f).coerceIn(0.05f, 0.90f)
+        set(value) { prefs.edit().putFloat("glass_opacity", value.coerceIn(0.05f, 0.90f)).apply() }
+    var glassBlur: Float
+        get() = prefs.getFloat("glass_blur", 1.0f).coerceIn(0.2f, 2.4f)
+        set(value) { prefs.edit().putFloat("glass_blur", value.coerceIn(0.2f, 2.4f)).apply() }
     var lastSeenGuideVersionCode: Int
         get() = prefs.getInt("last_seen_guide_version_code", 0)
         set(value) { prefs.edit().putInt("last_seen_guide_version_code", value).apply() }

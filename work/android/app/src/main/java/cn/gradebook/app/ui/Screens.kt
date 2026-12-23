@@ -434,7 +434,7 @@ private fun InCardExamRow(
     ) {
         IconTile(Icons.Rounded.CalendarMonth, MaterialTheme.colorScheme.onSurfaceVariant, 36)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(exam.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(exam.name, Modifier.marqueeTitle(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -456,7 +456,7 @@ private fun ExamCard(exam: Exam, rate: Double?, teacher: Boolean, onClick: () ->
     InteractiveGlassCard(onClick = onClick, contentPadding = PaddingValues(15.dp)) {
         IconTile(Icons.Rounded.CalendarMonth, MaterialTheme.colorScheme.onSurfaceVariant, 42)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(exam.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(exam.name, Modifier.marqueeTitle(), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             Text("${exam.date.ifBlank { "日期未设置" }} · ${exam.subjects.size} 科", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -574,7 +574,7 @@ fun ScoresScreen(
             } else if (teacher) {
                 HeroGlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).marqueeTitle(), maxLines = 1, softWrap = false)
                         Pill("${exam.groupSubjects(activeGroup).size} 科")
                     }
                     Row(Modifier.fillMaxWidth()) {
@@ -654,7 +654,7 @@ fun ScoresScreen(
                 HeroGlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", style = MaterialTheme.typography.titleMedium)
+                            Text("${exam.name} · ${scoreGroupFullLabel(activeGroup)}", Modifier.marqueeTitle(), style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
                             Text("${exam.term} · ${exam.date.ifBlank { "日期未设置" }}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         }
                         ScoreRingGauge(
@@ -1263,8 +1263,11 @@ fun ProfileScreen(
                 ) {
                     SettingRow(
                         icon = Icons.Rounded.Contrast,
-                        label = "外观",
-                        value = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" },
+                        label = "外观与透明度",
+                        value = run {
+                            val m = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" }
+                            if (model.reduceTransparency) "$m · 实色" else "$m · 透明 ${(model.glassOpacity * 100).toInt()}%"
+                        },
                         onClick = onOpenAppearance,
                     )
                     GlassDivider()
@@ -1390,8 +1393,11 @@ fun ProfileScreen(
                     SectionTitle("偏好设置")
                     SettingRow(
                         icon = Icons.Rounded.Contrast,
-                        label = "外观",
-                        value = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" },
+                        label = "外观与透明度",
+                        value = run {
+                            val m = when (model.theme) { "dark" -> "深色"; "light" -> "浅色"; else -> "跟随系统" }
+                            if (model.reduceTransparency) "$m · 实色" else "$m · 透明 ${(model.glassOpacity * 100).toInt()}%"
+                        },
                         onClick = onOpenAppearance,
                     )
                     GlassDivider()

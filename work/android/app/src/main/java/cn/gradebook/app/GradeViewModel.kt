@@ -71,6 +71,8 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     var theme by mutableStateOf(store.theme); private set
     var reduceTransparency by mutableStateOf(store.reduceTransparency); private set
     var reduceMotion by mutableStateOf(store.reduceMotion); private set
+    var glassOpacity by mutableStateOf(store.glassOpacity); private set
+    var glassBlur by mutableStateOf(store.glassBlur); private set
 
     init {
         if (server.isNotBlank()) {
@@ -82,6 +84,21 @@ class GradeViewModel(application: Application) : AndroidViewModel(application) {
     fun updateTheme(value: String) { theme = value; store.theme = value }
     fun updateTransparency(value: Boolean) { reduceTransparency = value; store.reduceTransparency = value }
     fun updateMotion(value: Boolean) { reduceMotion = value; store.reduceMotion = value }
+    fun updateGlassOpacity(value: Float) {
+        val v = value.coerceIn(0.05f, 0.90f)
+        glassOpacity = v
+        store.glassOpacity = v
+    }
+    fun updateGlassBlur(value: Float) {
+        val v = value.coerceIn(0.2f, 2.4f)
+        glassBlur = v
+        store.glassBlur = v
+    }
+    fun resetGlassStyle() {
+        updateTransparency(false)
+        updateGlassOpacity(0.25f)
+        updateGlassBlur(1.0f)
+    }
     fun dismissNotice() { state = state.copy(notice = null) }
 
     private fun errorMessage(error: Exception): String = when (error) {
