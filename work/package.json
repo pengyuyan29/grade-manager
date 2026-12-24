@@ -1,6 +1,6 @@
 {
   "name": "grade-manager",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "description": "成绩管理系统 · 教师/学生双端",
   "main": "server.js",

@@ -202,10 +202,10 @@
       const res = await fetch('/api/app/version', { cache: 'no-store' });
       if (!res.ok) throw new Error('status ' + res.status);
       const info = await res.json();
-      const ver = 'v' + (info.versionName || '1.4.2');
-      const code = info.versionCode || 142;
+      const ver = 'v' + (info.versionName || '1.4.3');
+      const code = info.versionCode || 143;
       const sizeText = formatBytes(info.sizeBytes);
-      const downloadUrl = info.downloadUrl || '/downloads/gradebook-1.4.2.apk';
+      const downloadUrl = info.downloadUrl || '/downloads/gradebook-1.4.3.apk';
 
       const set = (id, text) => {
         const node = document.getElementById(id);

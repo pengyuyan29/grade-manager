@@ -1,4 +1,4 @@
-# 成绩册 · Android (v1.4.2)
+# 成绩册 · Android (v1.4.3)
 
 成绩管理系统的 Kotlin / Jetpack Compose 原生客户端，应用包名 `cn.gradebook.app`，支持 Android 8.0（API 26）及以上。开源发行版无硬编码默认服务地址，首次打开可一键填写自建公网 HTTPS 或局域网 HTTP 服务器地址。
 
@@ -39,7 +39,7 @@
 .\scripts\build-android.ps1 -DefaultServer "https://grades.example.com"
 ```
 
-可通过环境变量 `GRADE_ANDROID_SDK` / `ANDROID_HOME` / `JAVA_HOME` 指定本地 JDK 21 与 Android 36 SDK；成品输出至 `dist/android/gradebook-1.4.2.apk`。
+可通过环境变量 `GRADE_ANDROID_SDK` / `ANDROID_HOME` / `JAVA_HOME` 指定本地 JDK 21 与 Android 36 SDK；成品输出至 `dist/android/gradebook-1.4.3.apk`。
 
 ## 目录结构
 

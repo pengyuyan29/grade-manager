@@ -785,15 +785,11 @@ fun AchievementHallOverlay(
             modifier = Modifier
                 .widthIn(max = 980.dp)
                 .fillMaxSize()
-                .clearLiquidGlass(
+                .frostedGlass(
                     backdrop = backdrop,
                     shape = DesignShape.Panel,
-                    cornerRadius = 28.dp,
-                    blurRadius = 4.5.dp,
-                    rimWidth = 18.dp,
-                    tintAlphaLight = 0.72f,
-                    tintAlphaDark = 0.74f,
-                    elevation = 22.dp,
+                    blurRadius = 24.dp,
+                    elevation = 24.dp,
                 )
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
                 .padding(20.dp),
@@ -1341,6 +1337,9 @@ private fun TeacherAchievementHallBody(
     onInspectStudent: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dark = LocalAppearance.current.dark
+    var inspectingTally by remember { mutableStateOf<ClassAchievementTally?>(null) }
+
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlassFilterPill("班级成就榜 (${overview.students.size})", selected = tab == 0, onClick = { onTabChange(0) })
@@ -1385,26 +1384,201 @@ private fun TeacherAchievementHallBody(
                 }
             }
         } else {
+            val sortedTally = remember(overview.tally) {
+                overview.tally.sortedByDescending { rarityOrderOf(it.rarity) * 1000 + it.rate }
+            }
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 180.dp),
+                columns = GridCells.Adaptive(minSize = 96.dp),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                items(overview.tally.sortedByDescending { rarityOrderOf(it.rarity) * 1000 + it.rate }, key = { it.id }) { t ->
-                    val fx = rarityFxOf(t.rarity)
-                    PaperCard {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            AchievementShowcaseCrest(t.rarity, unlocked = t.unlocked > 0, size = 48.dp, achievementId = t.id)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(t.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${rarityLabelOf(t.rarity)} · ${t.unlocked}/${t.total} 人", fontSize = 11.sp, color = fx.primary)
-                            }
+                items(sortedTally, key = { it.id }) { t ->
+                    ClassTallySquareCard(tally = t, dark = dark, onClick = { inspectingTally = t })
+                }
+            }
+        }
+    }
+
+    inspectingTally?.let { t ->
+        val fx = rarityFxOf(t.rarity)
+        AlertDialog(
+            onDismissRequest = { inspectingTally = null },
+            containerColor = if (dark) Color(0xFF20222A) else Color.White,
+            shape = RoundedCornerShape(26.dp),
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    AchievementShowcaseCrest(
+                        rarity = t.rarity,
+                        unlocked = t.unlocked > 0,
+                        size = 96.dp,
+                        achievementId = t.id,
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(t.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "${rarityLabelOf(t.rarity)} · +${rarityPointsOf(t.rarity)} 分",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = fx.primary,
+                                modifier = Modifier
+                                    .clip(DesignShape.Pill)
+                                    .background(fx.primary.copy(alpha = 0.13f), DesignShape.Pill)
+                                    .padding(horizontal = 9.dp, vertical = 2.dp),
+                            )
+                            Text(
+                                text = "${t.unlocked}/${t.total} 人解锁 (${t.rate}%)",
+                                style = TabularStyle,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(DesignShape.Pill)
+                                    .background(if (dark) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.05f), DesignShape.Pill)
+                                    .padding(horizontal = 9.dp, vertical = 2.dp),
+                            )
                         }
-                        Text(t.desc, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                    }
+                    Text(
+                        text = t.desc,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         ProgressBar(t.rate.toDouble(), fx.primary)
+                        Text(
+                            text = "全班当前生效 ${t.active} 人 · 累计解锁 ${t.unlocked} 人",
+                            style = TabularStyle,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        )
                     }
                 }
+            },
+            confirmButton = {
+                TextButton(onClick = { inspectingTally = null }) {
+                    Text("知道了", fontWeight = FontWeight.SemiBold)
+                }
+            },
+        )
+    }
+}
+
+/** 教师端全班勋章图鉴正方形方格（与学生端统一 3 列大徽章比例）。 */
+@Composable
+private fun ClassTallySquareCard(
+    tally: ClassAchievementTally,
+    dark: Boolean,
+    onClick: () -> Unit,
+) {
+    val fx = remember(tally.rarity) { rarityFxOf(tally.rarity) }
+    val unlocked = tally.unlocked > 0
+    val tileShape = RoundedCornerShape(18.dp)
+    val cardBg = when {
+        !unlocked && dark -> Brush.verticalGradient(listOf(Color(0xFF1F2026), Color(0xFF191A20)))
+        !unlocked -> Brush.verticalGradient(listOf(Color(0xFFF7F7FA), Color(0xFFEEEEF3)))
+        dark -> Brush.radialGradient(listOf(fx.primary.copy(alpha = 0.18f), Color(0xFF22232C)))
+        else -> Brush.radialGradient(listOf(fx.secondary.copy(alpha = 0.12f), Color.White))
+    }
+    val borderBrush = if (unlocked) {
+        Brush.linearGradient(listOf(fx.highlight.copy(alpha = 0.78f), fx.primary.copy(alpha = 0.36f)))
+    } else {
+        Brush.linearGradient(listOf(Color.Gray.copy(alpha = if (dark) 0.20f else 0.14f), Color.Gray.copy(alpha = 0.06f)))
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clip(tileShape)
+            .background(cardBg, tileShape)
+            .border(0.85.dp, borderBrush, tileShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+    ) {
+        if (unlocked) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(2.dp)
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(fx.primary),
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.Lock,
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopStart).padding(1.dp).size(11.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+            )
+        }
+        Text(
+            text = "${tally.unlocked}/${tally.total}",
+            style = TabularStyle,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (unlocked) fx.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .clip(DesignShape.Pill)
+                .background(if (unlocked) fx.primary.copy(alpha = 0.12f) else Color.Transparent, DesignShape.Pill)
+                .padding(horizontal = 4.dp, vertical = 0.5.dp),
+        )
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            val crestSize = (maxWidth * 0.76f).coerceIn(66.dp, 94.dp)
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AchievementShowcaseCrest(
+                    rarity = tally.rarity,
+                    unlocked = unlocked,
+                    size = crestSize,
+                    achievementId = tally.id,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = tally.name,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    fontWeight = if (unlocked) FontWeight.Bold else FontWeight.Medium,
+                    color = if (unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(0.76f)
+                .height(2.dp)
+                .clip(DesignShape.Pill)
+                .background(if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)),
+        ) {
+            if (tally.rate > 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth((tally.rate / 100f).coerceIn(0.06f, 1f))
+                        .fillMaxHeight()
+                        .clip(DesignShape.Pill)
+                        .background(fx.primary.copy(alpha = 0.75f)),
+                )
             }
         }
     }

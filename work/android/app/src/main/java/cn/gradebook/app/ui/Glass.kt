@@ -225,7 +225,7 @@ fun Modifier.frostedGlass(
         Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.07f), Color.White.copy(alpha = 0.85f)))
     }
 
-    if (!liveFrost || backdrop == null) {
+    if (!liveFrost) {
         return@composed this
             .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.14f), spotColor = Color.Black.copy(alpha = if (dark) 0.56f else 0.18f))
             .clip(shape)

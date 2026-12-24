@@ -163,47 +163,47 @@ export function crestSvg(item, state) {
     fxLayer = `<circle class="ach-glow" cx="48" cy="48" r="38" fill="url(#${uid}_gl)"/>`;
   }
 
-  // 五档精工纹章底座
+  // 五档精工纹章底座（饱满大占比，减少外圈留白）
   let frameLayer = '';
   if (rar === 'mythic') {
     const laurelCol = locked ? 'var(--line-2, #cbd5e1)' : '#FDE047';
-    frameLayer = `<path d="M18 65 C10 52 11 33 21 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
-      + `<path d="M78 65 C86 52 85 33 75 21" fill="none" stroke="${laurelCol}" stroke-width="2.2" stroke-linecap="round"/>`
-      + `<circle cx="14.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/><circle cx="81.5" cy="44" r="2.1" fill="${locked ? laurelCol : '#FEF08A'}"/>`
-      + `<circle cx="16.5" cy="31" r="1.8" fill="${laurelCol}"/><circle cx="79.5" cy="31" r="1.8" fill="${laurelCol}"/>`
-      + `<polygon points="${starPolygon(48, 48, 33.5, 27.5, 10)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
-      + `<circle cx="48" cy="48" r="24.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>`
-      + `<path d="M48 7.5L50.3 12.2L55 14L50.3 15.8L48 20.5L45.7 15.8L41 14L45.7 12.2Z" fill="${locked ? laurelCol : '#FEF08A'}"/>`;
+    frameLayer = `<path d="M14 67 C6 52 7 31 18 18" fill="none" stroke="${laurelCol}" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<path d="M82 67 C90 52 89 31 78 18" fill="none" stroke="${laurelCol}" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<circle cx="11" cy="44" r="2.2" fill="${locked ? laurelCol : '#FEF08A'}"/><circle cx="85" cy="44" r="2.2" fill="${locked ? laurelCol : '#FEF08A'}"/>`
+      + `<circle cx="13.5" cy="29" r="1.9" fill="${laurelCol}"/><circle cx="82.5" cy="29" r="1.9" fill="${laurelCol}"/>`
+      + `<polygon points="${starPolygon(48, 48, 38.5, 31.5, 10)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2.1" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="48" r="28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.25"/>`
+      + `<path d="M48 4.5L50.5 9.6L55.6 11.5L50.5 13.4L48 18.5L45.5 13.4L40.4 11.5L45.5 9.6Z" fill="${locked ? laurelCol : '#FEF08A'}"/>`;
   } else if (rar === 'legend') {
     const ribCol = locked ? 'var(--surface-2, #e2e8f0)' : '#D97706';
-    frameLayer = `<path d="M34 73L30 85L39 81L44 86L46 75M62 73L66 85L57 81L52 86L50 75" fill="${ribCol}" stroke="${strokeCol}" stroke-width="1.2" stroke-linejoin="round"/>`
-      + `<polygon points="${starPolygon(48, 46, 33, 25, 8)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="1.9" stroke-linejoin="round"/>`
-      + `<circle cx="48" cy="46" r="22.5" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="1.25"/>`;
+    frameLayer = `<path d="M32 74L27 89L38 84L44 90L46 76M64 74L69 89L58 84L52 90L50 76" fill="${ribCol}" stroke="${strokeCol}" stroke-width="1.3" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 45.5, 38, 28.5, 8)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<circle cx="48" cy="45.5" r="25.5" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="1.3"/>`;
   } else if (rar === 'epic') {
-    frameLayer = `<path d="M48 13 L75 23 V48 C75 64 63 75 48 82 C33 75 21 64 21 48 V23 Z" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
-      + `<path d="M48 18.5 L69.5 26.5 V47.5 C69.5 60.5 60 69.8 48 75.8 C36 69.8 26.5 60.5 26.5 47.5 V26.5 Z" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.2" stroke-linejoin="round"/>`;
+    frameLayer = `<path d="M48 8 L79 20 V48 C79 66 65 78 48 86 C31 78 17 66 17 48 V20 Z" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2.1" stroke-linejoin="round"/>`
+      + `<path d="M48 14.5 L72.5 24 V47.5 C72.5 62 61.5 72.5 48 79 C34.5 72.5 23.5 62 23.5 47.5 V24 Z" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.25" stroke-linejoin="round"/>`;
   } else if (rar === 'rare') {
-    frameLayer = `<polygon points="${starPolygon(48, 48, 33, 33, 6)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round"/>`
-      + `<polygon points="${starPolygon(48, 48, 27, 27, 6)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.2" stroke-linejoin="round"/>`;
+    frameLayer = `<polygon points="${starPolygon(48, 48, 38.5, 38.5, 6)}" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2.1" stroke-linejoin="round"/>`
+      + `<polygon points="${starPolygon(48, 48, 31.5, 31.5, 6)}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.25" stroke-linejoin="round"/>`;
   } else {
-    frameLayer = `<circle cx="48" cy="48" r="30.5" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2"${locked ? ' stroke-dasharray="4 3"' : ''}/>`
-      + `<circle cx="48" cy="48" r="25.5" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-dasharray="2.5 2.5"/>`;
+    frameLayer = `<circle cx="48" cy="48" r="35.5" fill="${fillUrl}" stroke="${strokeCol}" stroke-width="2.1"${locked ? ' stroke-dasharray="4 3"' : ''}/>`
+      + `<circle cx="48" cy="48" r="29.5" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>`;
   }
 
-  const sheenLayer = locked ? '' : `<ellipse cx="48" cy="34" rx="19" ry="11" fill="url(#${uid}_sh)"/>`;
-  const cyShift = rar === 'legend' ? 28.5 : 30.5;
+  const sheenLayer = locked ? '' : `<ellipse cx="48" cy="31" rx="22" ry="12.5" fill="url(#${uid}_sh)"/>`;
+  const cyShift = rar === 'legend' ? 25.5 : 27.5;
   const gKey = glyphKeyOf(item.id);
   const glyphMarkup = GLYPHS[gKey] || GLYPHS.first_exam;
-  const glyphLayer = `<g transform="translate(30.5, ${cyShift}) scale(1.46)" color="${glyphCol}">${glyphMarkup}</g>`;
+  const glyphLayer = `<g transform="translate(27.5, ${cyShift}) scale(1.7)" color="${glyphCol}">${glyphMarkup}</g>`;
 
   const tag = cornerTagOf(item.id);
   let tagLayer = '';
   if (tag) {
-    const pw = tag.length > 2 ? 26 : (tag.length === 2 ? 22 : 18);
-    const px = 76 - pw;
-    const py = 63;
-    tagLayer = `<g><rect x="${px}" y="${py}" width="${pw}" height="18" rx="9" fill="${locked ? 'var(--surface-2, #e2e8f0)' : pal.subBg}" stroke="${locked ? 'var(--line-2, #cbd5e1)' : pal.rim}" stroke-width="1.4"/>`
-      + `<text x="${(px + pw / 2).toFixed(1)}" y="${(py + 12.6).toFixed(1)}" text-anchor="middle" font-size="${tag.length > 2 ? '8.5' : '10.5'}" font-weight="800" fill="${locked ? 'var(--muted, #64748b)' : pal.subFg}">${esc(tag)}</text></g>`;
+    const pw = tag.length > 2 ? 27 : (tag.length === 2 ? 23 : 19);
+    const px = 82 - pw;
+    const py = 65;
+    tagLayer = `<g><rect x="${px}" y="${py}" width="${pw}" height="19" rx="9.5" fill="${locked ? 'var(--surface-2, #e2e8f0)' : pal.subBg}" stroke="${locked ? 'var(--line-2, #cbd5e1)' : pal.rim}" stroke-width="1.4"/>`
+      + `<text x="${(px + pw / 2).toFixed(1)}" y="${(py + 13.2).toFixed(1)}" text-anchor="middle" font-size="${tag.length > 2 ? '8.5' : '10.5'}" font-weight="800" fill="${locked ? 'var(--muted, #64748b)' : pal.subFg}">${esc(tag)}</text></g>`;
   }
 
   return `<svg viewBox="0 0 96 96" aria-hidden="true">
@@ -233,34 +233,93 @@ export function badgeLabel(name) {
   return { sub: '', main: s };
 }
 
-/** 成就卡（星辉纹章 + 动态流光 + 名称 + 状态脚注）。 */
+/** 精致正方形成就方格（高占比星辉纹章 + 角标微状态 + 单行名称，点击弹详情）。 */
 export function badgeHtml(item, idx) {
   const state = !item.unlocked ? 'locked' : (item.status === 'expired' ? 'expired' : 'active');
   const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
 
-  let meta = '';
-  if (state === 'locked') {
-    meta = item.goal > 1 ? `${item.value}/${item.goal}${esc(item.unit)}` : '未解锁';
+  const tlCorner = state === 'locked'
+    ? '<span class="ach-lock" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 7V5.2a3 3 0 0 1 6 0V7m-7.2 0h8.4c.6 0 1 .4 1 1v5.2c0 .6-.4 1-1 1H3.8c-.6 0-1-.4-1-1V8c0-.6.4-1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+    : '<span class="ach-dot" aria-hidden="true"></span>';
+
+  let trCorner = '';
+  if (state === 'active' && item.hold >= 2) {
+    trCorner = `<span class="ach-hold">×${item.hold}</span>`;
   } else if (state === 'expired') {
-    meta = `已失效 · 持有 ${item.best}${esc(item.unit)}`;
-  } else if (item.mode === 'timed') {
-    meta = `有效至${esc(item.expiresAfter || '下一次考试')}`;
-  } else {
-    meta = `${item.points} 点`;
+    trCorner = '<span class="ach-exp">曾达</span>';
+  } else if (state === 'locked' && item.progress > 0) {
+    trCorner = `<span class="ach-pct">${item.progress}%</span>`;
   }
 
-  const prog = state === 'locked' && item.goal > 1
-    ? `<div class="ach-p"><i style="width:${Math.max(2, item.progress)}%"></i></div>` : '';
+  const prog = state === 'locked' && item.progress > 0
+    ? `<div class="ach-p"><i style="width:${Math.max(6, item.progress)}%"></i></div>` : '';
 
-  const delay = Number.isFinite(idx) ? ` style="animation-delay:${Math.min(idx, 30) * 26}ms"` : '';
-  return `<button type="button" class="ach ${state} rar-${rar}" data-ach="${esc(item.id)}" title="${esc(item.name)} · ${esc(item.desc)}"${delay}>
+  const delay = Number.isFinite(idx) ? ` style="animation-delay:${Math.min(idx, 30) * 20}ms"` : '';
+  return `<button type="button" class="ach ${state} rar-${rar}" data-ach="${esc(item.id)}" title="${esc(item.name)} · ${esc(item.rarityLabel || item.rarity)} · ${esc(item.desc)}"${delay}>
+    ${tlCorner}${trCorner}
     <span class="ach-b">
       ${crestSvg(item, state)}
     </span>
     <span class="ach-n">${esc(item.name)}</span>
-    <span class="ach-m">${meta}</span>
     ${prog}
   </button>`;
+}
+
+/** 从成就档案挑选代表性闪光徽章（优先当前生效、稀有度最高、分值最高）。 */
+export function featuredAchievement(archive) {
+  const unlocked = ((archive && archive.items) || []).filter((x) => x.unlocked);
+  if (!unlocked.length) return null;
+  return sortPills(unlocked)[0] || null;
+}
+
+/**
+ * 名字后方的纯图标动态「闪光小徽章」（不显示汉字，与移动端 EquippedAchievementBadge 一致）：
+ * 按稀有度雕刻微型纹章 + 中央图腾 + 全息斜扫光 + 边角闪光微星芒。
+ */
+export function miniBadgeHtml(item, opts) {
+  if (!item) return '';
+  opts = opts || {};
+  const uid = `am${++crestUidSeq}`;
+  const rar = CREST_PALETTE[item.rarity] ? item.rarity : 'common';
+  const pal = CREST_PALETTE[rar];
+  const glyphMarkup = GLYPHS[glyphKeyOf(item.id)] || GLYPHS.first_exam;
+
+  let shape = '';
+  if (rar === 'mythic') {
+    shape = `<polygon points="${starPolygon(16, 16, 12.6, 10.1, 10)}" fill="url(#${uid}_g)" stroke="${pal.rim}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else if (rar === 'legend') {
+    shape = `<polygon points="${starPolygon(16, 16, 12.6, 9.4, 8)}" fill="url(#${uid}_g)" stroke="${pal.rim}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else if (rar === 'epic') {
+    shape = `<path d="M16 3.5 L26 7.5 V16 C26 22 21.5 26 16 28.5 C10.5 26 6 22 6 16 V7.5 Z" fill="url(#${uid}_g)" stroke="${pal.rim}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else if (rar === 'rare') {
+    shape = `<polygon points="${starPolygon(16, 16, 12.4, 12.4, 6)}" fill="url(#${uid}_g)" stroke="${pal.rim}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  } else {
+    shape = `<circle cx="16" cy="16" r="11.4" fill="url(#${uid}_g)" stroke="${pal.rim}" stroke-width="1.2"/>`;
+  }
+
+  const highRar = rar === 'mythic' || rar === 'legend' || rar === 'epic';
+  const starA = `<path class="ag-star" d="M26.5 2.5L27.4 5.1L30 6L27.4 6.9L26.5 9.5L25.6 6.9L23 6L25.6 5.1Z" fill="${pal.rim}"/>`;
+  const starB = highRar
+    ? `<path class="ag-star b" d="M5.5 23.2L6.2 25.1L8.1 25.8L6.2 26.5L5.5 28.4L4.8 26.5L2.9 25.8L4.8 25.1Z" fill="${pal.rim}"/>`
+    : '';
+
+  const svg = `<svg viewBox="0 0 32 32" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}_g" x1="12%" y1="8%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="${pal.grad[0]}"/><stop offset="52%" stop-color="${pal.grad[1]}"/><stop offset="100%" stop-color="${pal.grad[2]}"/>
+      </linearGradient>
+    </defs>
+    ${shape}
+    <g transform="translate(9.3, 9.3) scale(0.56)" color="${pal.icon}">${glyphMarkup}</g>
+    ${starA}${starB}
+  </svg>`;
+
+  const compactCls = opts.compact ? ' compact' : '';
+  const title = `佩戴徽章：${item.name}（${item.rarityLabel || item.rarity} · +${item.points || 0} 分）`;
+  if (opts.interactive) {
+    return `<button type="button" class="ach-gleam rar-${rar}${compactCls}" data-ach="${esc(item.id)}" title="${esc(title)}" aria-label="${esc(title)}">${svg}</button>`;
+  }
+  return `<span class="ach-gleam rar-${rar}${compactCls}" title="${esc(title)}" aria-label="${esc(title)}">${svg}</span>`;
 }
 
 /* ------------------------------ 成就胶囊 ------------------------------ */
@@ -338,12 +397,14 @@ const LEVEL_COLOR = {
 export function levelCardHtml(archive) {
   const lv = archive.level || { label: '青铜', pct: 0, gap: 0, next: null, nextMin: null };
   const c = LEVEL_COLOR[lv.key] || LEVEL_COLOR.bronze;
+  const featured = featuredAchievement(archive);
+  const gleam = featured ? miniBadgeHtml(featured, { interactive: true }) : '';
   return `<div class="lvcard">
     <div class="lv-mark" style="background:${c[0]};border-color:${c[1]};color:${c[1]}">
       <span>等级</span><b>${esc(lv.label)}</b>
     </div>
     <div class="lv-body">
-      <div class="lv-top"><b>${esc(archive.name || '')} · 成就档案</b><span>${archive.points} 点</span></div>
+      <div class="lv-top"><b class="lv-name-row"><span>${esc(archive.name || '')}</span>${gleam}<span class="lv-sub-tag">成就殿堂</span></b><span>${archive.points} 点</span></div>
       <div class="lv-bar"><i style="width:${lv.pct}%;background:${c[1]}"></i></div>
       <div class="lv-foot">
         已解锁 <b>${archive.active}</b> / ${archive.total} 枚生效
@@ -445,7 +506,7 @@ export function detailHtml(item) {
         ${crestSvg(item, stateClass)}
       </span>
       <div class="ad-info">
-        <h4>${esc(item.name)} <span class="pill ${stateClass}">${stateText}</span></h4>
+        <h4>${esc(item.name)} ${item.unlocked ? miniBadgeHtml(item, { compact: true }) : ''} <span class="pill ${stateClass}">${stateText}</span></h4>
         <p class="hint">${esc(item.desc)}${item.hint ? ' · ' + esc(item.hint) : ''}</p>
         <div class="ad-tags">
           <span class="pill rar" style="background:${item.bg};color:${item.ink}">${esc(item.rarityLabel || item.rarity)}</span>

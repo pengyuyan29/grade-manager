@@ -1,29 +1,28 @@
 {
     "platform":  "android",
     "appName":  "成绩册",
-    "versionName":  "1.4.2",
-    "versionCode":  142,
+    "versionName":  "1.4.3",
+    "versionCode":  143,
     "minSupportedCode":  1,
     "forceUpdate":  false,
-    "releasedAt":  "2026-12-23",
-    "fileName":  "gradebook-1.4.2.apk",
-    "downloadUrl":  "/downloads/gradebook-1.4.2.apk",
-    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.4.2/gradebook-1.4.2.apk",
+    "releasedAt":  "2026-12-24",
+    "fileName":  "gradebook-1.4.3.apk",
+    "downloadUrl":  "/downloads/gradebook-1.4.3.apk",
+    "fallbackDownloadUrl":  "https://github.com/pengyuyan29/grade-manager/releases/download/v1.4.3/gradebook-1.4.3.apk",
     "githubReleaseUrl":  "https://github.com/pengyuyan29/grade-manager/releases/latest",
     "pageUrl":  "/app.html",
-    "sha256":  "7FF7410A9B08D2041C2BD913BED619ED82D16BA55C0448424F5A8A6706254EC4",
-    "sizeBytes":  1694795,
+    "sha256":  "B4548DDD1FDC5FF2A44A6C07DE6C45DFB0A19DA8E202020982B5B0C348A214F9",
+    "sizeBytes":  1694789,
     "minAndroid":  "Android 8.0+",
     "highlights":  [
-                       "长考试标题与页面标题改为单行自动横向滚动，不再换行撑高卡片",
-                       "更新弹窗、操作指引与外观设置升级为高可读磨砂玻璃，新增玻璃不透明度与模糊强度滑块调节",
-                       "成就殿堂升级为精致的 3 列正方形大徽章方格，名字后方改用纯图标动态闪光小徽章"
+                       "Web 网页端与 Android 教师端同步升级成就殿堂：3 列正方形大徽章方格、名字旁动态闪光小徽章与高可读磨砂弹窗",
+                       "Android 成就殿堂浮层外框改为高可读磨砂玻璃，教师全班勋章图鉴升级为正方形大勋章方阵",
+                       "保留单行横向滚动标题、磨砂更新/引导弹窗与玻璃透明度/模糊强度可调设置"
                    ],
     "changelog":  [
-                      "全端长考试标题与页面标题统一改为单行自动横向滚动（marquee），不再换行撑高布局，并尊重「减少动态效果」设置",
-                      "新增「玻璃不透明度（5%~90%）」与「模糊柔焦强度（20%~240%）」实时调节滑块及预览条，支持一键恢复默认",
-                      "更新弹窗、操作指引与外观设置浮层改为高遮罩磨砂玻璃（Frosted Matte），彻底消除背景透字干扰",
-                      "重构成就殿堂为精致的移动端 3 列正方形大徽章方格（点击展开大勋章详情与佩戴），并显著放大方格内徽章占比",
-                      "将名字后方的佩戴徽章改为纯图标动态闪光小徽章（按稀有度雕刻微型纹章 + 全息扫光 + 微星芒），不再显示汉字胶囊"
+                      "同步 Web 网页端成就殿堂：勋章墙重构为移动端 3 列正方形大徽章方格（星辉纹章占满 ~76%，点击弹磨砂详情），新增「已解锁」筛选与按稀有度排序",
+                      "Web 网页端姓名后方新增纯图标动态闪光小徽章（全息扫光 + 微星芒，支持点击查看勋章详情），教师查看学生档案弹窗同步支持点击单枚勋章",
+                      "Android 服务端版成就殿堂浮层升级为高可读磨砂玻璃，教师端「全班勋章图鉴」同步升级为 3 列正方形大徽章方阵与点击详情卡",
+                      "同步优化 Web 端详情弹窗为高可读磨砂玻璃，提升浅色与背景叠层下的文字清晰度"
                   ]
 }
